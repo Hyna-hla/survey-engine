@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>用研问卷模板 · 高级调查方法引擎</title>
+<style>
+  :root{
+    --bg:#f4f6f9; --card:#ffffff; --ink:#1c2733; --sub:#5b6b7b; --line:#dde4ec;
+    --accent:#2563eb; --accent-soft:#e8effd; --ok:#16a34a; --warn:#d97706; --bad:#dc2626;
+    --radius:14px; --shadow:0 2px 10px rgba(28,39,51,.07);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif; background:var(--bg); color:var(--ink); line-height:1.65;}
+  .wrap{max-width:760px; margin:0 auto; padding:24px 16px 80px;}
+  .topbar{display:flex; align-items:center; gap:12px; margin-bottom:20px;}
+  .badge{background:var(--accent); color:#fff; font-size:12px; padding:3px 10px; border-radius:99px; white-space:nowrap;}
+  h1{font-size:21px; font-weight:700;}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:26px 28px; margin-bottom:18px;}
+  .muted{color:var(--sub); font-size:14px;}
+  .mt8{margin-top:8px;} .mt16{margin-top:16px;} .mt24{margin-top:24px;}
+  .progtrack{height:6px; background:#e6ebf2; border-radius:99px; overflow:hidden; margin:6px 0 18px;}
+  .progfill{height:100%; background:var(--accent); border-radius:99px; transition:width .25s;}
+  .q{margin-top:26px;} .q:first-child{margin-top:0;}
+  .qtext{font-weight:600; margin-bottom:10px;}
+  .qtext .req{color:var(--bad); margin-left:3px;}
+  .qhint{font-size:13px; color:var(--sub); margin-bottom:10px;}
+  .opt{display:flex; align-items:flex-start; gap:10px; border:1px solid var(--line); border-radius:10px; padding:10px 14px; margin-bottom:8px; cursor:pointer; transition:all .15s; font-size:14.5px;}
+  .opt:hover{border-color:var(--accent); background:var(--accent-soft);}
+  .opt.sel{border-color:var(--accent); background:var(--accent-soft); font-weight:600;}
+  .opt input{margin-top:4px; accent-color:var(--accent); flex:none;}
+  .opt .tag{font-size:12px; color:var(--sub); display:block;}
+  .btnrow{display:flex; gap:12px; margin-top:26px; align-items:center;}
+  button{font-family:inherit; font-size:15px; font-weight:600; border:none; border-radius:10px; padding:11px 26px; cursor:pointer; transition:all .15s;}
+  .btn-p{background:var(--accent); color:#fff;} .btn-p:hover{background:#1d4fd7;}
+  .btn-s{background:#eef2f7; color:var(--ink);} .btn-s:hover{background:#e2e8f0;}
+  .btn-ghost{background:transparent; color:var(--accent); border:1px dashed var(--accent); font-weight:500; font-size:13px; padding:7px 14px;}
+  .err{color:var(--bad); font-size:13.5px; margin-top:10px; display:none;}
+  .blocktitle{font-size:13px; font-weight:700; letter-spacing:1px; color:var(--accent); text-transform:uppercase; margin-bottom:6px;}
+  .blocksub{font-size:14px; color:var(--sub); margin-bottom:18px;}
+  table.matrix{width:100%; border-collapse:collapse; font-size:14px;}
+  table.matrix th{font-size:12.5px; color:var(--sub); font-weight:500; padding:8px 4px; text-align:center;}
+  table.matrix td{padding:6px 4px; border-top:1px solid var(--line);}
+  table.matrix td:first-child{text-align:left; padding-right:8px;}
+  table.matrix label{display:inline-block; padding:0; cursor:pointer;}
+  table.matrix input{accent-color:var(--accent); width:16px; height:16px; cursor:pointer;}
+  .kano-feat{border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin-bottom:14px;}
+  .kano-feat h4{font-size:15px; margin-bottom:4px;}
+  .kano-feat p{font-size:13px; color:var(--sub); margin-bottom:12px;}
+  .kano-pair{margin-bottom:10px;}
+  .kano-pair .pl{font-size:13.5px; font-weight:600; margin-bottom:6px;}
+  .chiprow{display:flex; flex-wrap:wrap; gap:6px;}
+  .chip{border:1px solid var(--line); border-radius:99px; padding:5px 13px; font-size:13px; cursor:pointer; background:#fff; transition:all .12s; user-select:none;}
+  .chip:hover{border-color:var(--accent);}
+  .chip.sel{background:var(--accent); border-color:var(--accent); color:#fff;}
+  .md-card{border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin-bottom:14px;}
+  .md-card h4{font-size:13.5px; color:var(--sub); font-weight:600; margin-bottom:12px;}
+  .md-item{display:flex; justify-content:space-between; align-items:center; border:1px solid var(--line); border-radius:8px; padding:9px 13px; margin-bottom:8px; font-size:14px;}
+  .md-item .bestw{display:flex; gap:8px;}
+  .md-btn{font-size:12px; padding:4px 12px; border-radius:99px; border:1.5px solid var(--line); background:#fff; cursor:pointer; font-weight:600;}
+  .md-btn.best.sel{background:var(--ok); border-color:var(--ok); color:#fff;}
+  .md-btn.worst.sel{background:var(--bad); border-color:var(--bad); color:#fff;}
+  input[type=number], input[type=text], textarea{font-family:inherit; font-size:15px; border:1px solid var(--line); border-radius:10px; padding:10px 14px; width:100%; outline:none; transition:border .15s;}
+  input:focus, textarea:focus{border-color:var(--accent);}
+  textarea{min-height:90px; resize:vertical;}
+  .psm-row{display:flex; align-items:center; gap:10px; margin-bottom:12px;}
+  .psm-row .lbl{flex:1; font-size:14px;}
+  .psm-row input{width:130px; flex:none; text-align:center;}
+  .callout{border-left:4px solid var(--accent); background:var(--accent-soft); border-radius:0 10px 10px 0; padding:12px 16px; font-size:13.5px; margin:14px 0;}
+  .callout.warn{border-color:var(--warn); background:#fdf3e3;}
+  .hidden{display:none;}
+  .done-big{text-align:center; padding:30px 10px;}
+  .done-big .ic{font-size:52px;}
+  .done-big h2{margin:10px 0 6px;}
+  /* 分析仪表盘 */
+  .dash{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  .dash .card{margin-bottom:0;}
+  .dash .card.full{grid-column:1 / -1;}
+  .kpi{display:flex; gap:14px; flex-wrap:wrap;}
+  .kpi .k{flex:1; min-width:130px; background:var(--accent-soft); border-radius:12px; padding:14px 16px;}
+  .kpi .k .v{font-size:26px; font-weight:800; color:var(--accent);}
+  .kpi .k .t{font-size:12.5px; color:var(--sub);}
+  .npsscale{display:flex; height:22px; border-radius:6px; overflow:hidden; margin:10px 0 4px; font-size:11.5px; color:#fff; text-align:center; line-height:22px;}
+  .npsscale .d{background:var(--bad);} .npsscale .p{background:#9ca3af;} .npsscale .pr{background:var(--ok);}
+  h3.sec{font-size:16px; margin-bottom:4px;}
+  .legend{font-size:12px; color:var(--sub); margin-top:6px;}
+  .legend span{display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:4px; vertical-align:middle;}
+  svg text{font-family:inherit;}
+  .attn-flag{color:var(--warn); font-size:12.5px; margin-top:6px;}
+  .qmeta{font-size:12px; color:var(--accent); background:var(--accent-soft); display:inline-block; padding:2px 9px; border-radius:99px; margin-bottom:8px;}
+  @media(max-width:640px){ .dash{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <h1 id="hdr">用户研究问卷</h1>
+    <span class="badge" id="hdrBadge">模板引擎 v1.0</span>
+  </div>
+  <div class="progtrack hidden" id="progTrack"><div class="progfill" id="progFill" style="width:0%"></div></div>
+  <div id="stage"></div>
+</div>
+
+<script>
+/* =====================================================================
+   用研问卷模板引擎(单文件)
+   · 题库即配置:下方 SURVEY 对象就是可整体替换的题库(JSON 化即可移植)
+   · 内置方法:甄别跳转/终止逻辑、选项与题序随机化、李克特矩阵(反向题+
+     注意力检查+直线作答检测)、NPS/CES/CSAT、Kano 成对分类、MaxDiff
+     循环设计、Van Westendorp PSM、Gabor-Granger、Cronbach's α
+   · 数据:localStorage 断点续答;完成页可导出 CSV/JSON;演示模式一键
+     生成模拟样本并渲染分析仪表盘
+===================================================================== */
+
+/* ---------------- 题库配置(替换这里即可复用) ---------------- */
+const SURVEY = {
+  meta: {
+    title: "AI 生产力工具 · 用户研究问卷",
+    productNote: "示例产品:一款 AI 生产力工具(以下按其付费版做研究设计)。替换 SURVEY 配置即可改为任意产品。",
+    intro: "我们正在改进产品体验,想听听您的真实想法。问卷约 <b>8–10 分钟</b>。您的回答仅用于研究分析,<b>匿名保存</b>,不会与您个人身份关联,也不会用于任何营销推销。",
+    consentLabel: "我已阅读并同意以上说明,自愿参与本次研究",
+    estMinutes: "8–10"
+  },
+  blocks: [
+    /* ---------- 块 1:甄别(Screener) ---------- */
+    {
+      id: "screener", title: "基本信息甄别", sub: "我们先了解几个基本情况,以判断您适合回答哪部分内容。",
+      questions: [
+        { id:"s1", type:"single", text:"以下哪项最接近您目前使用 AI 工具的情况?", required:true, randomize:false,
+          options:[
+            {v:"heavy", l:"几乎每天使用"},
+            {v:"mid",   l:"每周使用几次"},
+            {v:"light", l:"偶尔使用(每月一两次)"},
+            {v:"never", l:"听说过但从未使用", terminate:"screener_out"},
+            {v:"unknown",l:"从没听说过这类工具", terminate:"screener_out"}
+          ],
+          hint:"没有对错,请按真实情况选择。" },
+        { id:"s2", type:"single", text:"您使用此类工具大约多久了?", required:true, showIf:a=>a.s1&&a.s1!=="never"&&a.s1!=="unknown",
+          options:[
+            {v:"lt1m", l:"不到 1 个月"},
+            {v:"1-6m", l:"1–6 个月"},
+            {v:"6-24m",l:"半年到两年"},
+            {v:"gt2y", l:"两年以上"}
+          ] },
+        { id:"s3", type:"single", text:"您通常在什么设备上使用?", required:true, showIf:a=>a.s1&&a.s1!=="never"&&a.s1!=="unknown",
+          options:[
+            {v:"pc", l:"主要在电脑上"},
+            {v:"phone", l:"主要在手机上"},
+            {v:"both", l:"电脑和手机都常用"}
+          ] }
+      ]
+    },
+    /* ---------- 块 2:行为画像(时间锚定,防回忆偏差) ---------- */
+    {
+      id: "behavior", title: "使用行为", sub: "以下问题关注您<b>过去 30 天</b>的真实使用情况。",
+      questions: [
+        { id:"b1", type:"multi", text:"过去 30 天里,您用 AI 工具做过哪些事?(最多选 4 项)", required:true, maxSelect:4, randomize:true,
+          options:[
+            {v:"write", l:"写作 / 文案润色"},
+            {v:"code",  l:"写代码 / 技术问题"},
+            {v:"data",  l:"整理数据 / 做表格"},
+            {v:"learn", l:"学习新知识 / 读懂长文"},
+            {v:"trans", l:"翻译"},
+            {v:"idea",  l:"头脑风暴 / 想点子"},
+            {v:"life",  l:"生活琐事(做饭、旅行计划等)"}
+          ] },
+        { id:"b2", type:"single", text:"过去 30 天里,您有没有为任何 AI 工具付费?(订阅、充值、买会员都算)", required:true,
+          options:[
+            {v:"now",   l:"有,当前正在付费"},
+            {v:"ever",  l:"付费过,后来停了"},
+            {v:"never", l:"从未付过费"}
+          ] },
+        { id:"b3", type:"single", text:"过去 6 个月里,您是否认真试用过别的同类产品并考虑过切换?", required:true,
+          options:[
+            {v:"yes", l:"有,认真比较过"},
+            {v:"no",  l:"没有"}
+          ],
+          hint:"问「过去 6 个月的行为」而非「愿不愿意换」,是因为声称的意愿与真实行为常不一致。" }
+      ]
+    },
+    /* ---------- 块 3:态度量表(矩阵 + 反向题 + 注意力检查 + CES/CSAT + NPS) ---------- */
+    {
+      id: "attitude", title: "态度与满意度", sub: "请对以下说法表达您的同意程度。<b>没有正确答案</b>,凭第一印象即可。",
+      questions: [
+        { id:"att1", type:"matrix", text:"总体来看,您在多大程度上同意以下说法?(以您最常用的那款 AI 工具为准)", required:true,
+          rows:[
+            {v:"trust",  l:"我信任它给出的结果,重要的活儿也敢交给它"},
+            {v:"fit",    l:"它已经融入了我的日常工作流,离了它会觉得别扭"},
+            {v:"effort", l:"学会把它用好,花了我不少精力", reverse:true},
+            {v:"first",  l:"遇到任务时,我会第一个想到用它"},
+            {v:"recover",l:"它出错时,我能很快发现并补救"},
+            {v:"attn",   l:"为了确认您在认真作答,本题请选择「非常不同意」", attn:"sd"},
+            {v:"sat",    l:"总体而言,我对它感到满意"}
+          ],
+          cols:[{v:"sd",l:"非常不同意"},{v:"d",l:"不同意"},{v:"n",l:"中立"},{v:"a",l:"同意"},{v:"sa",l:"非常同意"}] },
+        { id:"ces", type:"ces", text:"当您在它上面完成一次典型任务(例如让 AI 帮忙改一份文档)时,您感觉这个过程……", required:true,
+          cols:[{v:1,l:"非常费劲"},{v:2,l:"比较费劲"},{v:3,l:"一般"},{v:4,l:"比较省力"},{v:5,l:"非常省力"}],
+          hint:"CES(Customer Effort Score):衡量用户完成任务要花多大力气,比满意度更能预测流失。" },
+        { id:"csat", type:"csat", text:"最近一次任务,您对结果满意吗?", required:true,
+          cols:[{v:1,l:"很不满意"},{v:2,l:"不满意"},{v:3,l:"一般"},{v:4,l:"满意"},{v:5,l:"非常满意"}] },
+        { id:"nps", type:"nps", text:"您有多大可能把最常用的这款 AI 工具推荐给同事或朋友?", required:true,
+          hint:"0 = 完全不可能,10 = 非常可能。" }
+      ]
+    },
+    /* ---------- 块 4:Kano 功能分类 ---------- */
+    {
+      id: "kano", title: "功能感受(成对提问)", sub: "这部分用 <b>Kano 方法</b>:每个功能问两次——「有它」和「没有它」您分别是什么感受。请凭直觉快速作答。",
+      questions: [
+        { id:"kano1", type:"kano", required:true,
+          features:[
+            {id:"offline", name:"离线模式", desc:"断网也能使用核心功能"},
+            {id:"team",    name:"团队协作空间", desc:"多人共享上下文与记录"},
+            {id:"voice",   name:"语音对话", desc:"直接用语音与它交流"},
+            {id:"auto",    name:"自动执行任务链", desc:"给它一个目标,它自己拆步骤并连续完成"}
+          ],
+          levelsF:["我很喜欢它","这是理所应当的","无所谓 / 中立","勉强能接受","我不喜欢这样"],
+          levelsD:["我很喜欢这样(没有反而好)","这是理所应当的","无所谓 / 中立","勉强能接受","我很在意它没有"] }
+      ]
+    },
+    /* ---------- 块 5:MaxDiff 权衡 ---------- */
+    {
+      id: "maxdiff", title: "特性重要性权衡", sub: "与其让您给 8 个特性都打 9 分,不如每次只看一组、逼您<b>选最重要和最不重要</b>——这样得到的重要性排序才可靠(MaxDiff 方法)。",
+      questions: [
+        { id:"md1", type:"maxdiff", required:true,
+          items:[
+            {id:"speed", l:"响应速度更快"},
+            {id:"acc",   l:"回答更准确、更少瞎编"},
+            {id:"memory",l:"能记住我之前的偏好与上下文"},
+            {id:"priv",  l:"数据隐私保障更强"},
+            {id:"price", l:"价格更便宜"},
+            {id:"integr",l:"与我常用的软件打通(浏览器、文档、IM)"},
+            {id:"mobile",l:"手机端体验与电脑端一样好"},
+            {id:"ctrl",  l:"输出可控(能严格按我的格式/要求改)"}
+          ],
+          perTask:4 }
+      ]
+    },
+    /* ---------- 块 6:价格研究(PSM + Gabor-Granger) ---------- */
+    {
+      id: "pricing", title: "价格感受", sub: "这一部分帮助我们把定价定在您觉得<b>合理且划算</b>的区间。没有标准答案,凭直觉填数字即可(单位:元/月,付费版)。",
+      questions: [
+        { id:"psm", type:"psm", required:true, unit:"元/月",
+          qs:[
+            {k:"tooCheap",    label:"什么价格会便宜到让您<b>怀疑品质有问题</b>、不敢用?"},
+            {k:"cheap",       label:"什么价格会让您觉得<b>很划算</b>、像捡了便宜?"},
+            {k:"expensive",   label:"什么价格会让您开始觉得<b>有点贵</b>,但仍可接受?"},
+            {k:"tooExpensive",label:"什么价格会让您觉得<b>太贵了</b>,肯定不会买?"}
+          ],
+          hint:"四题按随机顺序呈现,避免锚定;不填具体数字而填『0』视为无效。" },
+        { id:"gg", type:"gg", required:true,
+          pricePoints:[15, 39, 79, 129],
+          scale:[{v:5,l:"一定会买"},{v:4,l:"大概率会买"},{v:3,l:"不一定"},{v:2,l:"大概率不买"},{v:1,l:"一定不买"}],
+          text:"假如付费版定价如下,您每个月会买吗?",
+          hint:"Gabor-Granger 价格阶梯:逐点测购买意愿,用于估算需求曲线与收入最优价。" }
+      ]
+    },
+    /* ---------- 块 7:开放题 ---------- */
+    {
+      id: "open", title: "最后,想听您多说两句", sub: "开放题放在问卷末尾,避免先行表态污染前面的量化数据。",
+      questions: [
+        { id:"open1", type:"open", text:"最近一次让您<b>不爽</b>的使用经历是什么?当时发生了什么?", required:false,
+          placeholder:"具体场景比评价更有用,例如『上周我让它……结果它……』" },
+        { id:"open2", type:"open", text:"如果这个工具可以为您多做一件事,您最希望是什么?", required:false,
+          placeholder:"自由发挥" }
+      ]
+    }
+  ],
+  screenout: {
+    title: "本次研究到此结束",
+    body: "本次研究主要想收集 AI 工具使用者的反馈。感谢您愿意参与——不合匹配时提前结束是对您时间的尊重。如有兴趣,欢迎参加我们后续的其他研究。"
+  },
+  done: {
+    title: "问卷完成,感谢您的参与!",
+    body: "您的回答已保存在本设备(演示环境用 localStorage;正式投放请接入自己的收集后端)。点击下方可查看分析仪表盘或导出数据。"
+  }
+};
+
+/* ---------------- 工具 ---------------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function mulberry32(seed){ return function(){ let t = seed += 0x6D2B79F5; t = Math.imul(t ^ t>>>15, t|1); t ^= t + Math.imul(t ^ t>>>7, t|61); return ((t ^ t>>>14)>>>0)/4294967296; }; }
+function shuffled(arr, rnd){ const a=arr.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+/* ---------------- 状态 ---------------- */
+let S = null; // {rid, seed, page, answers, orders, flags, doneTime}
+const KEY = "urs_template_state";
+
+function freshState(){
+  const seed = Math.floor(Math.random()*2**31);
+  return { rid: "R"+seed.toString(36).toUpperCase(), seed, page: "intro",
+           answers: {}, orders: {}, flags: {attnFail:[], straightliner:false}, started: Date.now(), doneTime:null };
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function load(){ try{ const raw=localStorage.getItem(KEY); if(raw){ S=JSON.parse(raw); return true; } }catch(e){} return false; }
+
+/* ---------------- 渲染:页面调度 ---------------- */
+function allQuestions(){
+  const out=[];
+  SURVEY.blocks.forEach((b,bi)=>b.questions.forEach(q=>out.push({block:bi, ...q})));
+  return out;
+}
+function visibleQuestions(){
+  return allQuestions().filter(q => !q.showIf || q.showIf(S.answers));
+}
+function updateProgress(){
+  const vis = visibleQuestions();
+  const total = vis.length, done = vis.filter(q => answered(q)).length;
+  const pct = Math.round(done/total*100);
+  $("#progFill").style.width = pct+"%";
+}
+function answered(q){
+  const v = S.answers[q.id];
+  if(v===undefined || v===null) return false;
+  if(Array.isArray(v)) return v.length>0;
+  if(q.type==="kano") return (v.features||[]).length === q.features.length;
+  if(q.type==="psm") return ["tooCheap","cheap","expensive","tooExpensive"].every(k=>v[k]>0);
+  if(q.type==="maxdiff") return (v.tasks||[]).length === q.items.length;
+  if(q.type==="gg") return Object.keys(v).length === q.pricePoints.length;
+  if(q.type==="matrix") return q.rows.every(r=>v[r.v]!==undefined);
+  return true;
+}
+function qWarn(q){
+  if(!answered(q)) return true;
+  if(q.type==="psm"){ const v=S.answers[q.id]; const vals=["tooCheap","cheap","expensive","tooExpensive"].map(k=>v[k]);
+    if(!(vals[0]<vals[1] && vals[1]<vals[2] && vals[2]<vals[3])) return "价格应满足:太便宜 < 很划算 < 有点贵 < 太贵,请调整顺序矛盾的填写。"; }
+  return false;
+}
+
+function render(){
+  const st = $("#stage");
+  $("#hdr").textContent = SURVEY.meta.title;
+  $("#progTrack").classList.toggle("hidden", S.page==="intro" || S.page==="done" || S.page==="screenout");
+  if(S.page==="intro")        return renderIntro(st);
+  if(S.page==="screenout"||S.page==="screenoutDone") return renderScreenout(st);
+  if(S.page==="done")         return renderDone(st);
+  return renderBlock(st);
+}
+
+/* ---------------- 欢迎页 ---------------- */
+function renderIntro(st){
+  st.innerHTML = `
+    <div class="card">
+      <div class="blocktitle">欢迎 · 知情同意</div>
+      <h2 style="margin-bottom:10px">${esc(SURVEY.meta.title)}</h2>
+      <p class="muted">${SURVEY.meta.productNote}</p>
+      <p class="mt16">${SURVEY.meta.intro}</p>
+      <p class="muted mt8">预计用时:${esc(SURVEY.meta.estMinutes)} 分钟 · 数据匿名 · 可随时退出</p>
+      <div class="mt24">
+        <div class="opt"><input type="checkbox" id="consent"><label for="consent" style="cursor:pointer">${esc(SURVEY.meta.consentLabel)}</label></div>
+      </div>
+      <div class="err" id="err"></div>
+      <div class="btnrow">
+        <button class="btn-p" id="startBtn">开始作答</button>
+        <button class="btn-ghost" id="demoBtn">演示模式:载入模拟样本 → 直接看分析仪表盘</button>
+      </div>
+      <p class="legend mt16">研究方法内建:甄别跳转 · 选项/题序随机化 · 李克特矩阵(反向题+注意力检查) · CES/CSAT/NPS · Kano 成对分类 · MaxDiff 循环设计 · Van Westendorp PSM · Gabor-Granger · Cronbach's α · CSV/JSON 导出</p>
+    </div>`;
+  $("#startBtn").onclick = () => {
+    if(!$("#consent").checked){ $("#err").textContent="请先勾选知情同意。"; $("#err").style.display="block"; return; }
+    S.page = 0; save(); render();
+  };
+  $("#demoBtn").onclick = () => { loadDemo(); };
+}
+
+/* ---------------- 甄别终止页 ---------------- */
+function renderScreenout(st){
+  st.innerHTML = `<div class="card done-big">
+    <div class="ic">🙏</div><h2>${esc(SURVEY.screenout.title)}</h2>
+    <p class="muted mt8">${SURVEY.screenout.body}</p></div>`;
+  S.page = "screenoutDone"; save();
+}
+
+/* ---------------- 完成页 ---------------- */
+function renderDone(st){
+  st.innerHTML = `<div class="card">
+    <div class="done-big">
+      <div class="ic">✅</div><h2>${esc(SURVEY.done.title)}</h2>
+      <p class="muted mt8">${SURVEY.done.body}</p>
+      <p class="muted" style="font-size:12.5px">受访者编号:${esc(S.rid)} · 用时 ${Math.max(1,Math.round((S.doneTime-S.started)/60000))} 分钟</p>
+    </div>
+    <div class="btnrow" style="justify-content:center">
+      <button class="btn-p" id="dashBtn">查看分析仪表盘</button>
+      <button class="btn-s" id="csvBtn2">导出 CSV</button>
+      <button class="btn-s" id="restartBtn">重新开始(新受访者)</button>
+    </div></div>`;
+  const list = collectList();
+  if(list.length && !list.find(r=>r.rid===S.rid)) list.push({rid:S.rid, ...S.answers});
+  saveCollected(list);
+  $("#dashBtn").onclick = ()=>renderDash(list);
+  $("#csvBtn2").onclick = ()=>exportCSV(list);
+  $("#restartBtn").onclick = ()=>{ S=freshState(); save(); render(); };
+}
+
+/* ---------------- 问卷块 ---------------- */
+function renderBlock(st){
+  const bi = S.page;
+  const block = SURVEY.blocks[bi];
+  const vis = visibleQuestions().filter(q=>q.block===bi);
+  if(vis.length===0){ return next(); } // 整块被跳过
+
+  let html = `<div class="card"><div class="blocktitle">第 ${bi+1} 部分 / 共 ${SURVEY.blocks.length}</div>
+    <h2 style="margin-bottom:4px">${block.title}</h2>
+    <p class="blocksub">${block.sub}</p>`;
+
+  for(const q of vis){ html += renderQuestion(q); }
+  html += `<div class="err" id="err"></div>
+    <div class="btnrow">
+      ${bi>0 ? `<button class="btn-s" id="prevBtn">上一部分</button>` : ""}
+      <button class="btn-p" id="nextBtn">${bi===SURVEY.blocks.length-1?"提交问卷":"下一部分"}</button>
+    </div></div>`;
+  st.innerHTML = html;
+  bindQuestionEvents(vis);
+  updateProgress();
+
+  $("#nextBtn").onclick = () => {
+    // 必答校验
+    for(const q of vis){
+      if(q.required && answered(q)!==true){
+        $("#err").textContent = "还有必答题未完成(带 * 号处)。";
+        $("#err").style.display="block"; return;
+      }
+      if(q.type==="psm" && answered(q)){ const w=qWarn(q); if(typeof w==="string"){ $("#err").textContent=w; $("#err").style.display="block"; return; } }
+    }
+    // 直线作答检测(温和提示,不阻断)
+    if(S.answers.att1 && vis.some(q=>q.id==="att1")){
+      const vals = Object.values(S.answers.att1);
+      if(new Set(vals).size===1 && !S.flags.straightliner){
+        S.flags.straightliner = true;
+        if(!confirm("注意到您矩阵题选择了完全相同的选项。这是完全允许的(如果您真心这么想);如属快速点击,可点「上一部分」回去修改。仍要继续吗?")) return;
+      }
+    }
+    next();
+  };
+  const pb=$("#prevBtn"); if(pb) pb.onclick = prev;
+}
+function next(){ if(S.page>=SURVEY.blocks.length-1){ finish(); } else { S.page++; save(); render(); window.scrollTo(0,0);} }
+function prev(){ if(S.page>0){ S.page--; save(); render(); window.scrollTo(0,0);} }
+function finish(){ S.doneTime = Date.now(); S.page="done"; save(); render(); window.scrollTo(0,0); }
+
+/* ---------------- 题型渲染 ---------------- */
+function renderQuestion(q){
+  let h = `<div class="q" data-qid="${q.id}">`;
+  if(q.showIf) h += `<span class="qmeta">条件分支题</span>`;
+  h += `<div class="qtext">${q.text}${q.required?`<span class="req">*</span>`:`<span class="muted" style="font-size:12px">(选填)</span>`}</div>`;
+  if(q.hint) h += `<div class="qhint">${q.hint}</div>`;
+
+  const ord = getOptionOrder(q);
+
+  if(q.type==="single"){
+    h += ord.map(i=>{ const o=q.options[i];
+      return `<label class="opt" data-v="${o.v}"><input type="radio" name="${q.id}" value="${esc(o.v)}" ${S.answers[q.id]===o.v?"checked":""}><span>${o.l}</span></label>`;
+    }).join("");
+  }
+  else if(q.type==="multi"){
+    const sel = S.answers[q.id]||[];
+    h += ord.map(i=>{ const o=q.options[i];
+      return `<label class="opt" data-v="${o.v}"><input type="checkbox" name="${q.id}" value="${esc(o.v)}" ${sel.includes(o.v)?"checked":""}><span>${o.l}${q.maxSelect?` <span class="tag">限选 ${q.maxSelect} 项</span>`:""}</span></label>`;
+    }).join("");
+  }
+  else if(q.type==="matrix"){
+    const ans = S.answers[q.id]||{};
+    h += `<table class="matrix"><tr><td></td>${q.cols.map(c=>`<th>${esc(c.l)}</th>`).join("")}</tr>`;
+    for(const r of q.rows){
+      h += `<tr><td>${esc(r.l)}${r.attn?`<br><span class="attn-flag">⚠ 注意力检查题</span>`:""}</td>`;
+      for(const c of q.cols){
+        h += `<td><label><input type="radio" name="${q.id}_${r.v}" data-row="${r.v}" value="${c.v}" ${ans[r.v]===c.v?"checked":""}></label></td>`;
+      }
+      h += `</tr>`;
+    }
+    h += `</table>`;
+  }
+  else if(q.type==="ces" || q.type==="csat"){
+    const v = S.answers[q.id];
+    h += `<div class="chiprow">`+q.cols.map(c=>`<span class="chip ${v===c.v?"sel":""}" data-v="${c.v}">${esc(c.l)}</span>`).join("")+`</div>`;
+  }
+  else if(q.type==="nps"){
+    const v = S.answers[q.id];
+    h += `<div class="chiprow">`+Array.from({length:11},(_,i)=>`<span class="chip ${v===i?"sel":""}" data-v="${i}" style="min-width:34px;text-align:center">${i}</span>`).join("")+`</div>`;
+  }
+  else if(q.type==="kano"){
+    const ans = S.answers[q.id] || {features:[], f:{}, d:{}};
+    const forder = ans.features.length ? ans.features : shuffled(q.features.map(f=>f.id), mulberry32(S.seed+7));
+    S.answers[q.id] = ans; ans.features = forder;
+    h += forder.map(fid=>{
+      const f = q.features.find(x=>x.id===fid);
+      return `<div class="kano-feat"><h4>${esc(f.name)}</h4><p>${esc(f.desc)}</p>
+        <div class="kano-pair"><div class="pl">① 如果<b>有</b>这个功能,您的感受:</div>
+          <div class="chiprow" data-part="f" data-fid="${fid}">${q.levelsF.map((l,i)=>`<span class="chip ${ans.f[fid]===i+1?"sel":""}" data-v="${i+1}">${esc(l)}</span>`).join("")}</div></div>
+        <div class="kano-pair"><div class="pl">② 如果<b>没有</b>这个功能,您的感受:</div>
+          <div class="chiprow" data-part="d" data-fid="${fid}">${q.levelsD.map((l,i)=>`<span class="chip ${ans.d[fid]===i+1?"sel":""}" data-v="${i+1}">${esc(l)}</span>`).join("")}</div></div>
+        </div>`;
+    }).join("");
+  }
+  else if(q.type==="maxdiff"){
+    const ans = S.answers[q.id] || {tasks:[]};
+    const T = q.items.length, K = q.perTask;
+    // 循环设计:任务 i 展示 items[(i+j)%T],每个属性出现次数相同,任意两属性共现次数恒定
+    if(!ans.tasks.length){
+      ans.tasks = Array.from({length:T},(_,i)=>({ items: Array.from({length:K},(_,j)=>(i+j)%T), best:null, worst:null }));
+      S.answers[q.id]=ans;
+    }
+    h += ans.tasks.map((t,ti)=>`<div class="md-card"><h4>第 ${ti+1} 组 / 共 ${ans.tasks.length} 组</h4>
+      ${t.items.map(i0=>`<div class="md-item"><span>${esc(q.items[i0].l)}</span>
+        <span class="bestw"><button class="md-btn best ${t.best===i0?"sel":""}" data-t="${ti}" data-i="${i0}" data-k="best">最重要</button>
+        <button class="md-btn worst ${t.worst===i0?"sel":""}" data-t="${ti}" data-i="${i0}" data-k="worst">最不重要</button></span></div>`).join("")}
+      </div>`).join("");
+  }
+  else if(q.type==="psm"){
+    const ans = S.answers[q.id]||{};
+    const porder = ans.qorder || shuffled(q.qs.map(x=>x.k), mulberry32(S.seed+13));
+    ans.qorder = porder; S.answers[q.id]=ans;
+    h += porder.map((k,i)=>{ const qq = q.qs.find(x=>x.k===k);
+      return `<div class="psm-row"><span class="lbl">${i+1}. ${qq.label}</span><input type="number" min="0" step="1" data-k="${k}" value="${ans[k]??""}" placeholder="0"></div>`;
+    }).join("") + `<div class="muted" style="font-size:12.5px">单位:${esc(q.unit)}</div>`;
+  }
+  else if(q.type==="gg"){
+    const ans = S.answers[q.id]||{};
+    h += q.pricePoints.map((p,pi)=>`<div class="psm-row"><span class="lbl" style="font-weight:600">¥${p} / 月</span>
+      <span class="chiprow">${q.scale.map(c=>`<span class="chip ${ans[p]===c.v?"sel":""}" data-p="${p}" data-v="${c.v}" style="padding:4px 10px;font-size:12.5px">${esc(c.l)}</span>`).join("")}</span></div>`).join("");
+  }
+  else if(q.type==="open"){
+    h += `<textarea data-open="${q.id}" placeholder="${esc(q.placeholder||"")}">${esc(S.answers[q.id]||"")}</textarea>`;
+  }
+  h += `</div>`;
+  return h;
+}
+
+/* 选项/题序随机:同一受访者会话内固定(存 orders) */
+function getOptionOrder(q){
+  if(!q.randomize) return q.options ? q.options.map((_,i)=>i) : [];
+  if(!S.orders[q.id]) S.orders[q.id] = shuffled(q.options.map((_,i)=>i), mulberry32(S.seed + q.id.length*31 + q.id.charCodeAt(0)));
+  return S.orders[q.id];
+}
+
+/* ---------------- 事件绑定 ---------------- */
+function bindQuestionEvents(vis){
+  for(const q of vis){
+    const el = document.querySelector(`.q[data-qid="${q.id}"]`); if(!el) continue;
+    if(q.type==="single"){
+      el.querySelectorAll("input[type=radio]").forEach(r=>r.onchange=()=>{
+        const before = visibleQuestions().length;
+        S.answers[q.id]=r.value;
+        const o=q.options.find(x=>x.v===r.value);
+        if(o&&o.terminate){ S.answers[q.id+"_terminated"]=true; save(); return renderScreenout($("#stage")); }
+        save();
+        // 答案可能解锁同块内的 showIf 追问,可见题数变化时重渲染
+        if(visibleQuestions().length!==before) render(); else updateProgress();
+      });
+    }
+    else if(q.type==="multi"){
+      el.querySelectorAll("input[type=checkbox]").forEach(c=>c.onchange=()=>{
+        let sel=[...el.querySelectorAll("input:checked")].map(x=>x.value);
+        if(q.maxSelect && sel.length>q.maxSelect){ c.checked=false; sel=sel.slice(0,q.maxSelect);
+          el.querySelectorAll("input:checked").forEach(x=>{ if(!sel.includes(x.value)) x.checked=false; }); }
+        const before = visibleQuestions().length;
+        S.answers[q.id]=sel; save();
+        if(visibleQuestions().length!==before) render();
+      });
+    }
+    else if(q.type==="matrix"){
+      el.querySelectorAll("input[type=radio]").forEach(r=>r.onchange=()=>{
+        const a=S.answers[q.id]||{}; a[r.dataset.row]=r.value; S.answers[q.id]=a; save(); updateProgress();
+      });
+    }
+    else if(q.type==="ces"||q.type==="csat"||q.type==="nps"){
+      el.querySelectorAll(".chip").forEach(ch=>ch.onclick=()=>{
+        el.querySelectorAll(".chip").forEach(x=>x.classList.remove("sel")); ch.classList.add("sel");
+        S.answers[q.id]= +ch.dataset.v; save(); updateProgress();
+      });
+    }
+    else if(q.type==="kano"){
+      el.querySelectorAll(".chiprow").forEach(row=>{
+        row.querySelectorAll(".chip").forEach(ch=>ch.onclick=()=>{
+          row.querySelectorAll(".chip").forEach(x=>x.classList.remove("sel")); ch.classList.add("sel");
+          const a=S.answers[q.id]; const part=row.dataset.part, fid=row.dataset.fid;
+          a[part][fid]=+ch.dataset.v; save(); updateProgress();
+        });
+      });
+    }
+    else if(q.type==="maxdiff"){
+      el.querySelectorAll(".md-btn").forEach(b=>b.onclick=()=>{
+        const t=+b.dataset.t, i=+b.dataset.i, k=b.dataset.k;
+        const a=S.answers[q.id]; const task=a.tasks[t];
+        if(k==="best"){ task.best = (task.best===i?null:i); if(task.best!==null && task.worst===task.best) task.worst=null; }
+        else { task.worst = (task.worst===i?null:i); if(task.worst!==null && task.best===task.worst) task.best=null; }
+        save(); updateProgress(); render(); // 重渲染以互斥高亮
+      });
+    }
+    else if(q.type==="psm"){
+      el.querySelectorAll("input[type=number]").forEach(inp=>inp.oninput=()=>{
+        const a=S.answers[q.id]||{}; a.qorder=a.qorder||undefined; a[inp.dataset.k]= inp.value===""?null:+inp.value;
+        if(inp.value==="") delete a[inp.dataset.k]; S.answers[q.id]=a; save(); updateProgress();
+      });
+    }
+    else if(q.type==="gg"){
+      el.querySelectorAll(".chip").forEach(ch=>ch.onclick=()=>{
+        const p=ch.dataset.p; const a=S.answers[q.id]||{};
+        // 同价格点互斥
+        el.querySelectorAll(`.chip[data-p="${p}"]`).forEach(x=>x.classList.remove("sel")); ch.classList.add("sel");
+        a[p]=+ch.dataset.v; S.answers[q.id]=a; save(); updateProgress();
+      });
+    }
+    else if(q.type==="open"){
+      el.querySelector("textarea").oninput = e=>{ S.answers[q.id]=e.target.value; save(); };
+    }
+  }
+}
+
+/* =====================================================================
+   分析算法
+===================================================================== */
+
+/* NPS:推荐者(9-10)% − 贬损者(0-6)% */
+function calcNPS(list){
+  const vals = list.map(r=>r.nps).filter(v=>v!==undefined&&v!==null);
+  if(!vals.length) return null;
+  const p = vals.filter(v=>v>=9).length, d = vals.filter(v=>v<=6).length;
+  return { n: vals.length, prom: p/vals.length, detr: d/vals.length,
+           score: Math.round((p/vals.length - d/vals.length)*100), dist: vals };
+}
+
+/* Kano 分类表[F-1][D-1]: A魅力 O一维 M必备 I无差异 R反向 Q可疑 */
+const KANO_TABLE = [
+  ["Q","A","A","A","O"],
+  ["R","Q","M","M","M"],
+  ["A","M","I","I","M"],
+  ["A","M","I","I","M"],
+  ["R","R","R","R","Q"]
+];
+function calcKano(list){
+  const feats = {};
+  SURVEY.blocks.forEach(b=>b.questions.forEach(q=>{
+    if(q.type!=="kano") return;
+    q.features.forEach(f=>feats[f.id]={id:f.id,name:f.name,counts:{A:0,O:0,M:0,I:0,R:0,Q:0},n:0});
+  }));
+  list.forEach(r=>{
+    const k = r.kano1; if(!k||!k.f) return;
+    for(const fid in feats){
+      const f=k.f[fid], d=k.d?k.d[fid]:undefined;
+      if(f&&d&&f>=1&&f<=5&&d>=1&&d<=5){ feats[fid].counts[KANO_TABLE[f-1][d-1]]++; feats[fid].n++; }
+    }
+  });
+  for(const fid in feats){
+    const c=feats[fid].counts, den=c.A+c.O+c.M+c.I;
+    if(den>0){
+      feats[fid].better = (c.A+c.O)/den;
+      feats[fid].worse  = -((c.O+c.M)/den);
+      // 分类取相对多数(排除 R/Q 后),并列时取更"必须"的一侧
+      const entries=[["A",c.A],["O",c.O],["M",c.M],["I",c.I],["R",c.R]].sort((a,b)=>b[1]-a[1]);
+      feats[fid].cat = entries[0][0];
+    } else { feats[fid].better=0; feats[fid].worse=0; feats[fid].cat="-"; }
+  }
+  return feats;
+}
+
+/* MaxDiff:计数法份额 = (被选最重要 − 被选最不重要) / 该属性出现次数,归一化 */
+function calcMaxDiff(list){
+  const items = {};
+  SURVEY.blocks.forEach(b=>b.questions.forEach(q=>{
+    if(q.type!=="maxdiff") return;
+    q.items.forEach(it=>items[it.id]={id:it.id,name:it.l,best:0,worst:0,shown:0});
+  }));
+  list.forEach(r=>{
+    const m = r.md1; if(!m||!m.tasks) return;
+    const idKeys = Object.keys(items); // 与题目定义顺序一致,索引即 items 下标
+    const K = SURVEY.blocks.flatMap(b=>b.questions).find(q=>q.type==="maxdiff").perTask;
+    m.tasks.forEach((t,ti)=>{
+      if(t.best===null||t.worst===null||t.best===undefined||t.worst===undefined) return;
+      // 曝光:循环设计任务 ti 显示 (ti+j)%T
+      const shownIdx = Array.from({length:K},(_,j)=>(ti+j)%idKeys.length);
+      shownIdx.forEach(ix=>{ items[idKeys[ix]].shown++; });
+      items[idKeys[t.best]].best++;
+      items[idKeys[t.worst]].worst++;
+    });
+  });
+  const arr = Object.values(items);
+  arr.forEach(it=>{ it.net = it.shown? (it.best-it.worst)/it.shown : 0; }); // 净胜率,可为负
+  return arr.sort((a,b)=>b.net-a.net);
+}
+
+/* Van Westendorp PSM:四条累积曲线交点 → PMC/PME/OPP/IPP */
+function calcPSM(list){
+  const names=["tooCheap","cheap","expensive","tooExpensive"];
+  const raw = {tooCheap:[],cheap:[],expensive:[],tooExpensive:[]};
+  list.forEach(r=>{ const p=r.psm; if(!p) return;
+    names.forEach(k=>{ if(typeof p[k]==="number"&&p[k]>0) raw[k].push(p[k]); }); });
+  if(names.some(k=>raw[k].length<2)) return null;
+  const lo = Math.min(...names.flatMap(k=>raw[k])), hi = Math.max(...names.flatMap(k=>raw[k]));
+  const N = {tooCheap:raw.tooCheap.length, cheap:raw.cheap.length, expensive:raw.expensive.length, tooExpensive:raw.tooExpensive.length};
+  const step=(hi-lo)/80;
+  const grid=[]; for(let p=lo;p<=hi+1e-9;p+=step) grid.push(p);
+  const cum = {
+    // p ≤ 某人的"太便宜"价 → 此人认为太便宜 → 递减函数
+    tooCheap:    grid.map(p=>raw.tooCheap.filter(v=>v>=p).length/N.tooCheap),
+    cheap:       grid.map(p=>raw.cheap.filter(v=>v>=p).length/N.cheap),
+    expensive:   grid.map(p=>raw.expensive.filter(v=>v<=p).length/N.expensive),
+    tooExpensive:grid.map(p=>raw.tooExpensive.filter(v=>v<=p).length/N.tooExpensive)
+  };
+  function cross(fa,fb){ // 返回 fa−fb 过零点(取首个由正变负处)
+    for(let i=1;i<grid.length;i++){
+      const d0=fa[i-1]-fb[i-1], d1=fa[i]-fb[i];
+      if(d0>0&&d1<=0){ const t=d0/(d0-d1); return grid[i-1]+t*(grid[i]-grid[i-1]); }
+    }
+    return null;
+  }
+  return { grid, cum, N,
+    pmc: cross(cum.tooCheap, cum.expensive),      // 边际低价
+    pme: cross(cum.cheap, cum.tooExpensive),      // 边际高价
+    opp: cross(cum.tooCheap, cum.tooExpensive),   // 最优价
+    ipp: cross(cum.cheap, cum.expensive)          // 无差异价
+  };
+}
+
+/* Gabor-Granger:top-2-box 需求曲线 + 收入最大化价格 */
+function calcGG(list){
+  const pts = SURVEY.blocks.flatMap(b=>b.questions).find(q=>q.type==="gg").pricePoints;
+  const demand = pts.map(p=>{
+    let n=0,tot=0;
+    list.forEach(r=>{ const g=r.gg; if(g&&g[p]!==undefined){ tot++; if(g[p]>=4) n++; } });
+    return {price:p, prob: tot? n/tot : 0, n:tot};
+  });
+  const rev = demand.map(d=>({...d, revenue: d.price*d.prob}));
+  const best = rev.reduce((a,b)=>b.revenue>a.revenue?b:a, rev[0]);
+  return {demand:rev, best};
+}
+
+/* Cronbach's α(态度矩阵信度) */
+function calcAlpha(list){
+  const rows = ["trust","fit","effort","first","recover","sat"];
+  const data = list.filter(r=>r.att1).map(r=>rows.map(k=>{const v=r.att1[k]; return v===undefined?null:{sd:1,d:2,n:3,a:4,sa:5}[v];}));
+  const valid = data.filter(d=>d.every(x=>x!==null));
+  if(valid.length<3) return null;
+  const k=rows.length, n=valid.length;
+  const itemVar = []; const totalVar = [];
+  const tots = valid.map(d=>d.reduce((a,b)=>a+b,0));
+  for(let i=0;i<k;i++){
+    const col=valid.map(d=>d[i]); const m=col.reduce((a,b)=>a+b,0)/n;
+    itemVar.push(col.reduce((a,b)=>a+(b-m)**2,0)/(n-1));
+  }
+  const mt=tots.reduce((a,b)=>a+b,0)/n;
+  totalVar.push(tots.reduce((a,b)=>a+(b-mt)**2,0)/(n-1));
+  const alpha = k/(k-1)*(1 - itemVar.reduce((a,b)=>a+b,0)/totalVar[0]);
+  return {alpha, n};
+}
+
+/* ---------------- 演示样本生成(非均匀随机,模拟真实分布) ---------------- */
+function makeDemo(n=32){
+  const rnd = mulberry32(20260905);
+  const pick = arr => arr[Math.floor(rnd()*arr.length)];
+  const wPick = (arr,ws)=>{ let t=ws.reduce((a,b)=>a+b,0), x=rnd()*t; for(let i=0;i<arr.length;i++){ x-=ws[i]; if(x<=0) return arr[i]; } return arr[arr.length-1]; };
+  const out=[];
+  for(let i=0;i<n;i++){
+    const r={rid:"D"+(i+1), demo:true};
+    // 每人一个潜在满意度 θ(应答模型):人群分层 + 小噪声,保证量表内部一致性
+    const theta = [-2,-1,0,1,2][Math.floor(rnd()*5)] + (rnd()*0.6-0.3);
+    const L = {sd:1,d:2,n:3,a:4,sa:5}, W = ["sd","d","n","a","sa"];
+    const ans5 = (inv=false, noise=0.9) => {
+      let x = 3 + Math.round(theta + (rnd()*2-1)*noise);
+      x = Math.max(1, Math.min(5, x));
+      const k = W[x-1];
+      if(!inv) return k;
+      return W[6-x]; // 反向题翻转计分方向
+    };
+    r.s1=wPick(["heavy","mid","light"],[5,3,1]);
+    r.att1={};
+    ["trust","fit","first","sat"].forEach(k=>r.att1[k]=ans5());
+    r.att1.effort = ans5(true);            // 反向陈述:θ 高的人应答"不同意"
+    r.att1.recover= ans5(false, 1.5);      // 弱相关题,噪声更大
+    r.att1.attn   = rnd()<0.9 ? "sd" : pick(["a","sa"]); // 10% 注意力失败
+    r.ces = Math.max(1,Math.min(5, 3+Math.round(theta+(rnd()*2-1))));
+    r.csat= Math.max(1,Math.min(5, 3+Math.round(theta+(rnd()*2-1))));
+    r.nps = Math.max(0,Math.min(10, 8+Math.round(theta*1.6+(rnd()*2-1))));
+    // Kano:每个功能一个稳定倾向(A 魅力 / O 一维 / M 必备 / I 无差异)+ 20% 噪声
+    const k={features:["offline","team","voice","auto"], f:{}, d:{}};
+    const tend={offline:"M", team:"I", voice:"A", auto:"O"};
+    const F={A:1,O:1,M:2,I:3}, D={A:2,O:5,M:4,I:3};
+    const rndLv = ()=>pick([1,2,3,4,5]);
+    for(const fid in tend){
+      k.f[fid] = rnd()<0.8 ? F[tend[fid]] : rndLv();
+      k.d[fid] = rnd()<0.8 ? D[tend[fid]] : rndLv();
+    }
+    r.kano1=k;
+    // MaxDiff:偏好按题目 items 顺序定义,每组选 pref 最高/最低,15% 概率回退且防冲突
+    const pref={speed:3.4, acc:4.2, memory:3.8, priv:3.0, price:2.4, integr:2.6, mobile:2.0, ctrl:2.2};
+    const keys=Object.keys(pref);
+    const T=8,K=4;
+    r.md1={tasks:[]};
+    for(let t=0;t<T;t++){
+      const idx=Array.from({length:K},(_,j)=>(t+j)%T);
+      // 带噪偏好:每组内属性顺序随机波动,避免中间属性系统性垫底
+      const noisy = ix => pref[keys[ix]] + rnd()*1.4;
+      let best=idx[0], worst=idx[0], bScore=noisy(idx[0]), wScore=bScore;
+      idx.forEach(ix=>{ const s=noisy(ix);
+        if(s>bScore){ bScore=s; best=ix; }
+        if(s<wScore){ wScore=s; worst=ix; }
+      });
+      let fb = rnd()<0.85 ? best : idx[1];
+      if(fb===worst) fb = best;
+      let fw = rnd()<0.85 ? worst : idx[2];
+      if(fw===fb) fw = worst;
+      r.md1.tasks.push({items:idx, best:fb, worst:fw});
+    }
+    // PSM:心理价位随潜在满意度 θ 移动(θ 高的人接受更高价格)
+    const base = Math.max(15, Math.round(45 + theta*12 + (rnd()*20-8)));
+    r.psm = {tooCheap: Math.round(base*0.3), cheap: Math.round(base*0.7), expensive: Math.round(base*1.2), tooExpensive: Math.round(base*1.8)};
+    // GG:意愿随价格衰减,幅度受心理价位影响
+    r.gg={};
+    [15,39,79,129].forEach(p=>{
+      const ratio=p/base; const w = ratio<0.5?5: ratio<0.9?4: ratio<1.3?3: ratio<1.8?2:1;
+      r.gg[p]= rnd()<0.8 ? w : Math.max(1,Math.min(5,w+(rnd()<0.5?1:-1)));
+    });
+    out.push(r);
+  }
+  return out;
+}
+
+/* ---------------- 分析仪表盘 ---------------- */
+function collectList(){
+  const list=[];
+  try{ const raw=localStorage.getItem("urs_template_collected"); if(raw) return JSON.parse(raw); }catch(e){}
+  // 单份问卷完成时,用自己的答案做单样本演示
+  if(S && S.doneTime){ const r={rid:S.rid, ...S.answers}; list.push(r); }
+  return list;
+}
+function loadDemo(){
+  const demo = makeDemo(32);
+  try{ localStorage.setItem("urs_template_collected", JSON.stringify(demo)); }catch(e){}
+  renderDash(demo);
+}
+function saveCollected(list){ try{ localStorage.setItem("urs_template_collected", JSON.stringify(list)); }catch(e){} }
+
+function renderDash(list){
+  const st=$("#stage"); $("#progTrack").classList.add("hidden");
+  const nps=calcNPS(list), kano=calcKano(list), md=calcMaxDiff(list), psm=calcPSM(list), gg=calcGG(list), alpha=calcAlpha(list);
+  const attnFail = list.filter(r=>r.att1&&r.att1.attn&&r.att1.attn!=="sd").length;
+
+  let h = `<div class="topbar"><h1>分析仪表盘</h1><span class="badge">n = ${list.length}${attnFail?` · 注意力不合格 ${attnFail} 份已标记`:''}</span>
+    <button class="btn-s" style="margin-left:auto;padding:7px 16px;font-size:13px" id="backBtn">← 返回问卷</button></div>
+    <div class="callout warn">以下结果由<b>当前已收集的答卷</b>计算(含演示样本)。正式研究中,分析应在导出数据后在统计环境复算;此处仪表盘用于快速检查数据质量与方法效果。</div>
+    <div class="dash">`;
+
+  // 1. KPI
+  h += `<div class="card full"><h3 class="sec">核心指标</h3><div class="kpi mt8">
+    <div class="k"><div class="v">${nps?nps.score:"–"}</div><div class="t">NPS 净推荐值</div></div>
+    <div class="k"><div class="v">${list.filter(r=>r.csat&&r.csat>=4).length}/${list.filter(r=>r.csat).length||0}</div><div class="t">CSAT 满意人数(4-5分)</div></div>
+    <div class="k"><div class="v">${list.filter(r=>r.ces&&r.ces>=4).length}/${list.filter(r=>r.ces).length||0}</div><div class="t">低费力人数(CES 4-5)</div></div>
+    <div class="k"><div class="v">${alpha?alpha.alpha.toFixed(2):"–"}</div><div class="t">态度量表 Cronbach's α(≥0.7 可信)</div></div>
+    <div class="k"><div class="v">${psm?`¥${Math.round(psm.pmc)}–${Math.round(psm.pme)}`:"–"}</div><div class="t">PSM 可接受价格区间(元/月)</div></div>
+  </div>
+  ${nps?`<div class="mt16"><b style="font-size:13.5px">NPS 分布</b><div class="npsscale">
+      <div class="d" style="width:${(nps.detr*100).toFixed(1)}%">贬损 ${(nps.detr*100).toFixed(0)}%</div>
+      <div class="p" style="width:${((1-nps.prom-nps.detr)*100).toFixed(1)}%">中立 ${((1-nps.prom-nps.detr)*100).toFixed(0)}%</div>
+      <div class="pr" style="width:${(nps.prom*100).toFixed(1)}%">推荐 ${(nps.prom*100).toFixed(0)}%</div></div>
+    <div class="legend">NPS = 推荐者% − 贬损者%; n=${nps.n}</div></div>`:""}
+  </div>`;
+
+  // 2. Kano 散点
+  h += `<div class="card full"><h3 class="sec">Kano 功能分类(better–worse 象限)</h3>
+    <p class="muted" style="font-size:13px">右下(高 worse)≈ 必备型;右上(高 better)≈ 魅力型;左上靠后做、左下可不做的参考顺序见下表。</p>
+    <div class="mt8">${kanoScatter(kano)}</div>
+    <table class="matrix mt16" style="font-size:13.5px"><tr><th style="text-align:left">功能</th><th>分类(相对多数)</th><th>Better</th><th>Worse</th><th style="text-align:left">策略含义</th></tr>
+    ${Object.values(kano).map(f=>{
+      const m={A:["魅力型","做了让人惊喜,优先投入 differentiated 能力"],O:["期望型","越多越满意,持续优化"],M:["必备型","没它就流失,保底优先"],I:["无差异型","做不做感知不大,别浪费人力"],R:["反向型","用户其实反感,考虑移除"],Q:["可疑","题目被乱答,检查数据质量"],"-":["样本不足","-"]}[f.cat];
+      return `<tr><td style="text-align:left">${esc(f.name)}</td><td style="font-weight:700">${m[0]}</td><td>${f.better? (f.better*100).toFixed(0)+"%":"-"}</td><td>${f.worse? (f.worse*100).toFixed(0)+"%":"-"}</td><td style="text-align:left" class="muted">${m[1]}</td></tr>`;
+    }).join("")}</table></div>`;
+
+  // 3. MaxDiff 条形
+  h += `<div class="card full"><h3 class="sec">MaxDiff 特性重要性(净胜率)</h3>
+    ${barChart(md.map(x=>({l:x.name, v:x.net*100})), "%")}
+    <div class="legend">净胜率 =(被选「最重要」−「最不重要」)÷ 曝光次数,可为负;排序即重要性排序。正式分析建议导出后用条件 logit(如 R 的 flipMaxDiff 包)估计效用。</div></div>`;
+
+  // 4. PSM 曲线
+  h += `<div class="card full"><h3 class="sec">价格敏感度 Van Westendorp</h3>
+    ${psm? psmChart(psm) : `<p class="muted">样本不足(n≥2 且四题有效),无法拟合曲线。</p>`}
+    ${psm?`<div class="legend mt8">PMC 边际低价 ¥${psm.pmc?psm.pmc.toFixed(0):"–"} · OPP 最优价 ¥${psm.opp?psm.opp.toFixed(0):"–"} · IPP 无差异价 ¥${psm.ipp?psm.ipp.toFixed(0):"–"} · PME 边际高价 ¥${psm.pme?psm.pme.toFixed(0):"–"}。OPP 低于 PMC 时常说明品牌信任不足或价值感未建立。</div>`:""}</div>`;
+
+  // 5. GG
+  h += `<div class="card full"><h3 class="sec">Gabor-Granger 需求与收入</h3>
+    ${ggChart(gg)}
+    <div class="legend">Top-2-box(一定会买/大概率会买)比例作为购买概率;收入 = 价格 × 概率。模拟中最优价:<b>${gg?`¥${gg.best.price}/月(预期收入指数 ${gg.best.revenue.toFixed(2)})`:"–"}</b></div></div>`;
+
+  // 6. 导出
+  h += `</div><div class="card mt16"><h3 class="sec">数据导出</h3>
+    <div class="btnrow" style="margin-top:12px">
+      <button class="btn-p" id="csvBtn">导出 CSV(宽表)</button>
+      <button class="btn-s" id="jsonBtn">导出 JSON(原始)</button>
+      <button class="btn-ghost" id="moreBtn">再生成一批演示样本(+20)</button>
+    </div>
+    <p class="legend mt8">宽表每行一位受访者,便于 Excel/SPSS/R 直接分析;JSON 保留 Kano/MaxDiff 原始结构。</p></div>`;
+  st.innerHTML = h;
+
+  $("#backBtn").onclick = ()=>{ S.page="intro"; save(); render(); };
+  $("#csvBtn").onclick = ()=>exportCSV(list);
+  $("#jsonBtn").onclick = ()=>exportJSON(list);
+  $("#moreBtn").onclick = ()=>{ const more=makeDemo(20); const all=[...list,...more]; saveCollected(all); renderDash(all); };
+}
+
+/* ---------- SVG 图表 ---------- */
+function kanoScatter(kano){
+  const W=560,H=300,P=46;
+  const xs=Object.values(kano).map(f=>f.worse), ys=Object.values(kano).map(f=>f.better);
+  const xmax=Math.max(0.1,...xs.map(Math.abs))*1.15, ymax=Math.max(0.1,...ys)*1.15;
+  const X=v=>P+ (v/ (xmax*2) +0.5)*(W-2*P); // worse ∈ [-xmax,0]
+  const Y=v=>H-P - (v/ymax)*(H-2*P);
+  let s=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:640px">`;
+  s+=`<rect x="${P}" y="${Y(ymax)}" width="${W-2*P}" height="${Y(0)-Y(ymax)}" fill="#fffbeb"/>`; // 右上 魅力
+  s+=`<rect x="${P}" y="${Y(0)}" width="${W-2*P}" height="${H-P-Y(0)}" fill="#eff6ff"/>`;        // 左下
+  s+=`<line x1="${P}" y1="${Y(0)}" x2="${W-P}" y2="${Y(0)}" stroke="#94a3b8" stroke-width="1.2"/>`;
+  s+=`<line x1="${X(0)}" y1="${Y(ymax)}" x2="${X(0)}" y2="${H-P}" stroke="#94a3b8" stroke-width="1.2"/>`;
+  s+=`<text x="${W-P-4}" y="${Y(ymax)+14}" font-size="11" fill="#b45309" text-anchor="end">右上:魅力区(better 高)</text>`;
+  s+=`<text x="${W-P-4}" y="${Y(0)+16}" font-size="11" fill="#1d4ed8" text-anchor="end">右下:必备区(worse 高)</text>`;
+  for(const f of Object.values(kano)){
+    s+=`<circle cx="${X(f.worse)}" cy="${Y(f.better)}" r="7" fill="#2563eb" opacity="0.85"/>`;
+    s+=`<text x="${X(f.worse)}" y="${Y(f.better)-11}" font-size="11.5" text-anchor="middle" fill="#1c2733">${esc(f.name)}</text>`;
+  }
+  s+=`<text x="${X(0)-8}" y="${H-P+16}" font-size="11" text-anchor="end" fill="#5b6b7b">worse=0</text>`;
+  s+=`<text x="${P-6}" y="${Y(0)+4}" font-size="11" text-anchor="end" fill="#5b6b7b">better=0</text>`;
+  s+=`</svg>`;
+  return s;
+}
+function barChart(data, unit){
+  const W=640, bh=30, P=230, gap=8, R=90; // P 左侧名称区,R 右侧数值区
+  const H=data.length*(bh+gap)+20;
+  const max=Math.max(...data.map(d=>d.v), 1);
+  const min=Math.min(...data.map(d=>d.v), 0);
+  const span=max-min;
+  const x0=P+(-min/span)*(W-P-R); // 零轴
+  let s=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:680px">`;
+  if(min<0) s+=`<line x1="${x0}" y1="6" x2="${x0}" y2="${H-14}" stroke="#94a3b8" stroke-width="1"/>`;
+  data.forEach((d,i)=>{
+    const y=i*(bh+gap)+10;
+    const w=Math.abs(d.v)/span*(W-P-R);
+    const isNeg=d.v<0;
+    s+=`<text x="${P-10}" y="${y+bh/2+4}" font-size="12.5" text-anchor="end" fill="#1c2733">${esc(d.l)}</text>`;
+    s+=`<rect x="${isNeg?x0-w:x0}" y="${y}" width="${Math.max(w,2)}" height="${bh}" rx="5" fill="${isNeg?"#dc2626":"#2563eb"}" opacity="0.85"/>`;
+    // 数值标签统一放零轴外侧固定位置,避免与条形/名称重叠
+    s+=`<text x="${isNeg?x0+8:x0+w+8}" y="${y+bh/2+4}" font-size="12.5" fill="${isNeg?"#dc2626":"#1c2733"}">${d.v.toFixed(1)} ${unit}</text>`;
+  });
+  s+=`</svg>`; return s;
+}
+function psmChart(psm){
+  const W=600,H=320,P=48;
+  const lo=psm.grid[0], hi=psm.grid[psm.grid.length-1];
+  const X=v=>P+(v-lo)/(hi-lo)*(W-2*P);
+  const Y=v=>H-P-v*(H-2*P);
+  const colors={tooCheap:"#0891b2",cheap:"#16a34a",expensive:"#d97706",tooExpensive:"#dc2626"};
+  const labels={tooCheap:"太便宜",cheap:"划算",expensive:"有点贵",tooExpensive:"太贵"};
+  let s=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:680px">`;
+  for(const g of [0.2,0.4,0.6,0.8]) s+=`<line x1="${P}" y1="${Y(g)}" x2="${W-P}" y2="${Y(g)}" stroke="#eef2f7"/><text x="${P-6}" y="${Y(g)+4}" font-size="10.5" text-anchor="end" fill="#5b6b7b">${Math.round(g*100)}%</text>`;
+  for(const k of Object.keys(colors)){
+    s+=`<polyline fill="none" stroke="${colors[k]}" stroke-width="2" points="${psm.grid.map((p,i)=>`${X(p)},${Y(psm.cum[k][i])}`).join(" ")}"/>`;
+  }
+  const marks=[["pmc","PMC","#0f766e"],["opp","OPP","#7c3aed"],["ipp","IPP","#b45309"],["pme","PME","#be123c"]];
+  for(const [k,l,c] of marks){
+    const v=psm[k]; if(v===null||v===undefined) continue;
+    s+=`<line x1="${X(v)}" y1="${Y(1)}" x2="${X(v)}" y2="${H-P}" stroke="${c}" stroke-dasharray="4 3" stroke-width="1.3"/>`;
+    // 竖排标签沿标记线向上(起点抬高,避开底部区间条文字),价格相近时也不重叠
+    s+=`<text transform="rotate(-90 ${X(v)} ${H-P-34})" x="${X(v)}" y="${H-P-34}" font-size="11" fill="${c}">${l} ¥${v.toFixed(0)}</text>`;
+  }
+  if(psm.pmc&&psm.pme&&psm.pme>psm.pmc) s+=`<rect x="${X(psm.pmc)}" y="${H-P-24}" width="${X(psm.pme)-X(psm.pmc)}" height="20" fill="#2563eb" opacity="0.12"/><text x="${(X(psm.pmc)+X(psm.pme))/2}" y="${H-P-9}" font-size="10.5" text-anchor="middle" fill="#1d4ed8">可接受价格区间</text>`;
+  s+=`<text x="${W/2}" y="${H-8}" font-size="11" text-anchor="middle" fill="#5b6b7b">价格(元/月)→</text>`;
+  s+=Object.keys(colors).map((k,i)=>`<text x="${P+i*86}" y="${16}" font-size="11" fill="${colors[k]}">■ ${labels[k]}</text>`).join("");
+  s+=`</svg>`; return s;
+}
+function ggChart(gg){
+  if(!gg) return `<p class="muted">暂无数据。</p>`;
+  const W=600,H=300,P=50;
+  const prices=gg.demand.map(d=>d.price);
+  const lo=Math.min(...prices), hi=Math.max(...prices);
+  const X=v=>P+(v-lo)/(hi-lo)*(W-2*P);
+  const Y=v=>H-P-v/1.1*(H-2*P);
+  const maxRev=Math.max(...gg.demand.map(d=>d.revenue));
+  let s=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:680px">`;
+  for(let g=0.25;g<=1;g+=0.25) s+=`<line x1="${P}" y1="${Y(g)}" x2="${W-P}" y2="${Y(g)}" stroke="#eef2f7"/><text x="${P-6}" y="${Y(g)+4}" font-size="10.5" text-anchor="end" fill="#5b6b7b">${g*100}%</text>`;
+  s+=`<polyline fill="none" stroke="#2563eb" stroke-width="2.4" points="${gg.demand.map(d=>`${X(d.price)},${Y(d.prob)}`).join(" ")}"/>`;
+  s+=`<polyline fill="none" stroke="#d97706" stroke-width="2.4" stroke-dasharray="6 3" points="${gg.demand.map(d=>`${X(d.price)},${Y(d.revenue/maxRev*0.9)}`).join(" ")}"/>`;
+  gg.demand.forEach(d=>{
+    s+=`<circle cx="${X(d.price)}" cy="${Y(d.prob)}" r="4.5" fill="#2563eb"/>`;
+    s+=`<text x="${X(d.price)}" y="${H-P+18}" font-size="11.5" text-anchor="middle" fill="#5b6b7b">¥${d.price}</text>`;
+    s+=`<text x="${X(d.price)}" y="${Y(d.prob)-10}" font-size="11" text-anchor="middle" fill="#2563eb">${(d.prob*100).toFixed(0)}%</text>`;
+  });
+  s+=`<circle cx="${X(gg.best.price)}" cy="${Y(gg.best.revenue/maxRev*0.9)}" r="6" fill="none" stroke="#d97706" stroke-width="2"/>`;
+  s+=`<text x="${P}" y="14" font-size="11.5" fill="#2563eb">■ 购买概率(Top-2-box)</text><text x="${P+150}" y="14" font-size="11.5" fill="#d97706">■ 相对收入(虚线,已按峰值缩放)</text>`;
+  s+=`</svg>`; return s;
+}
+
+/* ---------------- 导出 ---------------- */
+function download(name, content, mime){
+  const blob=new Blob([content],{type:mime}); const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download=name; a.click(); URL.revokeObjectURL(a.href);
+}
+function exportCSV(list){
+  const headers=["rid","s1","s2","s3","b1","b2","b3",
+    ...["trust","fit","effort","first","recover","attn","sat"].map(k=>"att1_"+k),
+    "ces","csat","nps",
+    ...Object.keys(calcKano(list)).flatMap(f=>["kano_"+f+"_f","kano_"+f+"_d","kano_"+f+"_cat"]),
+    ...["tooCheap","cheap","expensive","tooExpensive"].map(k=>"psm_"+k),
+    ...[15,39,79,129].map(p=>"gg_"+p),
+    "open1","open2","attnFail"];
+  const kanoCat = calcKano(list);
+  const rows=list.map(r=>{
+    const row=[r.rid,r.s1,r.s2,r.s3,(r.b1||[]).join("|"),r.b2,r.b3];
+    ["trust","fit","effort","first","recover","attn","sat"].forEach(k=>row.push(r.att1?r.att1[k]:""));
+    row.push(r.ces,r.csat,r.nps);
+    for(const fid in kanoCat){ const k=r.kano1||{}; row.push(k.f?k.f[fid]:"", k.d?k.d[fid]:"", (k.f&&k.d&&k.f[fid]&&k.d[fid])?KANO_TABLE[k.f[fid]-1][k.d[fid]-1]:""); }
+    ["tooCheap","cheap","expensive","tooExpensive"].forEach(k=>row.push(r.psm?r.psm[k]:""));
+    [15,39,79,129].forEach(p=>row.push(r.gg&&r.gg[p]!==undefined?r.gg[p]:""));
+    row.push((r.open1||"").replace(/[\n,;]/g," "),(r.open2||"").replace(/[\n,;]/g," "));
+    row.push(r.att1&&r.att1.attn&&r.att1.attn!=="sd"?1:0);
+    return row.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",");
+  });
+  download("survey_export.csv","\uFEFF"+headers.join(",")+"\n"+rows.join("\n"),"text/csv;charset=utf-8");
+}
+function exportJSON(list){ download("survey_export.json", JSON.stringify(list,null,2),"application/json"); }
+
+/* ---------------- 启动 ---------------- */
+(function init(){
+  if(!load()) S = freshState();
+  // 完成后重新打开 → 回到完成页可看仪表盘
+  render();
+})();
+</script>
+</body>
+</html>

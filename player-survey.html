@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>游戏玩家社区调查 · 体验、消费与期待</title>
+<style>
+  :root{
+    --bg:#f4f6f9; --card:#ffffff; --ink:#1c2733; --sub:#5b6b7b; --line:#dde4ec;
+    --accent:#7c3aed; --accent-soft:#f1ebfd; --ok:#16a34a; --warn:#d97706; --bad:#dc2626;
+    --radius:14px; --shadow:0 2px 10px rgba(28,39,51,.07);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif; background:var(--bg); color:var(--ink); line-height:1.65;}
+  .wrap{max-width:760px; margin:0 auto; padding:24px 16px 80px;}
+  .topbar{display:flex; align-items:center; gap:12px; margin-bottom:20px;}
+  .badge{background:var(--accent); color:#fff; font-size:12px; padding:3px 10px; border-radius:99px; white-space:nowrap;}
+  h1{font-size:21px; font-weight:700;}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:26px 28px; margin-bottom:18px;}
+  .muted{color:var(--sub); font-size:14px;}
+  .mt8{margin-top:8px;} .mt16{margin-top:16px;} .mt24{margin-top:24px;}
+  .progtrack{height:6px; background:#e6ebf2; border-radius:99px; overflow:hidden; margin:6px 0 18px;}
+  .progfill{height:100%; background:var(--accent); border-radius:99px; transition:width .25s;}
+  .q{margin-top:26px;} .q:first-child{margin-top:0;}
+  .qtext{font-weight:600; margin-bottom:10px;}
+  .qtext .req{color:var(--bad); margin-left:3px;}
+  .qhint{font-size:13px; color:var(--sub); margin-bottom:10px;}
+  .opt{display:flex; align-items:flex-start; gap:10px; border:1px solid var(--line); border-radius:10px; padding:10px 14px; margin-bottom:8px; cursor:pointer; transition:all .15s; font-size:14.5px;}
+  .opt:hover{border-color:var(--accent); background:var(--accent-soft);}
+  .opt.sel{border-color:var(--accent); background:var(--accent-soft); font-weight:600;}
+  .opt input{margin-top:4px; accent-color:var(--accent); flex:none;}
+  .opt .tag{font-size:12px; color:var(--sub); display:block;}
+  .btnrow{display:flex; gap:12px; margin-top:26px; align-items:center; flex-wrap:wrap;}
+  button{font-family:inherit; font-size:15px; font-weight:600; border:none; border-radius:10px; padding:11px 26px; cursor:pointer; transition:all .15s;}
+  .btn-p{background:var(--accent); color:#fff;} .btn-p:hover{background:#6b2fd6;}
+  .btn-s{background:#eef2f7; color:var(--ink);} .btn-s:hover{background:#e2e8f0;}
+  .btn-ghost{background:transparent; color:var(--accent); border:1px dashed var(--accent); font-weight:500; font-size:13px; padding:7px 14px;}
+  .err{color:var(--bad); font-size:13.5px; margin-top:10px; display:none;}
+  .blocktitle{font-size:13px; font-weight:700; letter-spacing:1px; color:var(--accent); text-transform:uppercase; margin-bottom:6px;}
+  .blocksub{font-size:14px; color:var(--sub); margin-bottom:18px;}
+  table.matrix{width:100%; border-collapse:collapse; font-size:14px;}
+  table.matrix th{font-size:12.5px; color:var(--sub); font-weight:500; padding:8px 4px; text-align:center;}
+  table.matrix td{padding:6px 4px; border-top:1px solid var(--line);}
+  table.matrix td:first-child{text-align:left; padding-right:8px;}
+  table.matrix label{display:inline-block; padding:0; cursor:pointer;}
+  table.matrix input{accent-color:var(--accent); width:16px; height:16px; cursor:pointer;}
+  .kano-feat{border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin-bottom:14px;}
+  .kano-feat h4{font-size:15px; margin-bottom:4px;}
+  .kano-feat p{font-size:13px; color:var(--sub); margin-bottom:12px;}
+  .kano-pair{margin-bottom:10px;}
+  .kano-pair .pl{font-size:13.5px; font-weight:600; margin-bottom:6px;}
+  .chiprow{display:flex; flex-wrap:wrap; gap:6px;}
+  .chip{border:1px solid var(--line); border-radius:99px; padding:5px 13px; font-size:13px; cursor:pointer; background:#fff; transition:all .12s; user-select:none;}
+  .chip:hover{border-color:var(--accent);}
+  .chip.sel{background:var(--accent); border-color:var(--accent); color:#fff;}
+  .md-card{border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin-bottom:14px;}
+  .md-card h4{font-size:13.5px; color:var(--sub); font-weight:600; margin-bottom:12px;}
+  .md-item{display:flex; justify-content:space-between; align-items:center; border:1px solid var(--line); border-radius:8px; padding:9px 13px; margin-bottom:8px; font-size:14px;}
+  .md-item .bestw{display:flex; gap:8px; flex:none;}
+  .md-btn{font-size:12px; padding:4px 12px; border-radius:99px; border:1.5px solid var(--line); background:#fff; cursor:pointer; font-weight:600;}
+  .md-btn.best.sel{background:var(--ok); border-color:var(--ok); color:#fff;}
+  .md-btn.worst.sel{background:var(--bad); border-color:var(--bad); color:#fff;}
+  input[type=number], input[type=text], textarea{font-family:inherit; font-size:15px; border:1px solid var(--line); border-radius:10px; padding:10px 14px; width:100%; outline:none; transition:border .15s;}
+  input:focus, textarea:focus{border-color:var(--accent);}
+  textarea{min-height:90px; resize:vertical;}
+  .psm-row{display:flex; align-items:center; gap:10px; margin-bottom:12px;}
+  .psm-row .lbl{flex:1; font-size:14px;}
+  .psm-row input{width:130px; flex:none; text-align:center;}
+  .callout{border-left:4px solid var(--accent); background:var(--accent-soft); border-radius:0 10px 10px 0; padding:12px 16px; font-size:13.5px; margin:14px 0;}
+  .callout.warn{border-color:var(--warn); background:#fdf3e3;}
+  .done-big{text-align:center; padding:30px 10px;}
+  .done-big .ic{font-size:52px;}
+  .done-big h2{margin:10px 0 6px;}
+  .dash{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  .dash .card{margin-bottom:0;}
+  .dash .card.full{grid-column:1 / -1;}
+  .kpi{display:flex; gap:14px; flex-wrap:wrap;}
+  .kpi .k{flex:1; min-width:130px; background:var(--accent-soft); border-radius:12px; padding:14px 16px;}
+  .kpi .k .v{font-size:26px; font-weight:800; color:var(--accent);}
+  .kpi .k .t{font-size:12.5px; color:var(--sub);}
+  .npsscale{display:flex; height:22px; border-radius:6px; overflow:hidden; margin:10px 0 4px; font-size:11.5px; color:#fff; text-align:center; line-height:22px;}
+  .npsscale .d{background:var(--bad);} .npsscale .p{background:#9ca3af;} .npsscale .pr{background:var(--ok);}
+  h3.sec{font-size:16px; margin-bottom:4px;}
+  .legend{font-size:12px; color:var(--sub); margin-top:6px;}
+  svg text{font-family:inherit;}
+  .qmeta{font-size:12px; color:var(--accent); background:var(--accent-soft); display:inline-block; padding:2px 9px; border-radius:99px; margin-bottom:8px;}
+  .attn-flag{color:var(--warn); font-size:12.5px;}
+  @media(max-width:640px){ .dash{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <h1 id="hdr">游戏玩家社区调查</h1>
+    <span class="badge" id="hdrBadge">社区调研 v1.1</span>
+  </div>
+  <div class="progtrack hidden" id="progTrack"><div class="progfill" id="progFill" style="width:0%"></div></div>
+  <div id="stage"></div>
+</div>
+
+<script>
+/* =====================================================================
+   游戏玩家社区调查(基于通用用研问卷引擎 v1.1)
+   覆盖:XP 喜好 / 消费方向 / 线上线下购买力 / 玩法与角色形象接受度(Kano)
+        版本喜爱(NPS·CSAT) / 未来内容优先级(MaxDiff) / 联动期待 /
+        现有体系不满(满意度矩阵痛点表 + 开放题)
+   引擎能力:甄别跳转与弃坑分支 · 选项/题序/矩阵行随机化 · 注意力检查与
+        直线作答检测 · Kano 对照表 · MaxDiff 循环设计 · PSM 曲线交点 ·
+        Gabor-Granger · Cronbach's α · 满意度痛点排行 · CSV/JSON 导出
+   题库即配置:替换下方 SURVEY 对象即可复用到任何游戏。
+===================================================================== */
+
+const SURVEY = {
+  meta: {
+    title: "游戏玩家社区调查 · 体验、消费与期待",
+    productNote: "本问卷面向本社区主要讨论的那款游戏(下称「本游戏」)。回答没有对错,真实想法最有价值。",
+    intro: "我们想听听玩家社区最真实的声音:<b>你的 XP、你的钱包、你对版本和体系的不满、你对未来的期待</b>。问卷约 <b>10–12 分钟</b>。所有回答<b>匿名汇总</b>,仅用于产品研究,不会关联到你的账号,更不会影响你的账号状态。",
+    consentLabel: "我已阅读并同意以上说明,自愿参与本次调查",
+    estMinutes: "10–12"
+  },
+  blocks: [
+    /* ---------- 块 1:甄别与玩家画像 ---------- */
+    {
+      id: "screener", title: "玩家画像", sub: "先了解你的游戏习惯,便于分组分析。所有数据匿名。",
+      questions: [
+        { id:"s1", type:"single", text:"你目前玩电子游戏的情况是?", required:true, randomize:false,
+          options:[
+            {v:"heavy", l:"几乎每天玩"},
+            {v:"mid",   l:"每周玩几次"},
+            {v:"light", l:"偶尔玩(每月一两次)"},
+            {v:"quit",  l:"基本不玩了", terminate:"screener_out"},
+            {v:"never", l:"我不玩游戏", terminate:"screener_out"}
+          ],
+          hint:"没有对错,按真实情况选。" },
+        { id:"s2", type:"multi", text:"你常玩的游戏类型?(最多选 3 项)", required:true, maxSelect:3, randomize:true,
+          options:[
+            {v:"rpg",  l:"RPG / 剧情向"},
+            {v:"open", l:"开放世界"},
+            {v:"card", l:"卡牌 / 二次元抽卡"},
+            {v:"mmo",  l:"MMO / 网游"},
+            {v:"shoot",l:"射击"},
+            {v:"moba", l:"MOBA / 竞技"},
+            {v:"sim",  l:"模拟经营 / 休闲"},
+            {v:"indie",l:"独立游戏"}
+          ] },
+        { id:"s3", type:"single", text:"你主要用什么设备玩?", required:true,
+          options:[
+            {v:"phone", l:"手机为主"},
+            {v:"pc",    l:"PC 为主"},
+            {v:"console",l:"主机 / 掌机为主"},
+            {v:"multi", l:"多端都玩"}
+          ] },
+        { id:"s4", type:"single", text:"你每周全部游戏时间大约?", required:true,
+          options:[
+            {v:"lt5",  l:"5 小时以内"},
+            {v:"5-10", l:"5–10 小时"},
+            {v:"10-20",l:"10–20 小时"},
+            {v:"20-40",l:"20–40 小时"},
+            {v:"gt40", l:"40 小时以上"}
+          ] },
+        { id:"s5", type:"single", text:"你玩「本游戏」多久了?", required:true,
+          options:[
+            {v:"lt1m", l:"不到 1 个月"},
+            {v:"1-6m", l:"1–6 个月"},
+            {v:"6-24m",l:"半年到两年"},
+            {v:"gt2y", l:"两年以上"},
+            {v:"quit", l:"曾经玩,已弃坑"}
+          ],
+          hint:"选「已弃坑」也请继续,你的离开理由对我们同样重要。" }
+      ]
+    },
+    /* ---------- 块 2:XP 与角色偏好 ---------- */
+    {
+      id: "xp", title: "你的 XP 与角色偏好", sub: "这部分想弄清楚:什么样的角色会让你心动。标签只是标签,请放心按真实喜好选。",
+      questions: [
+        { id:"x1", type:"single", text:"养成 / 抽卡时,你更偏好哪类角色?", required:true,
+          options:[
+            {v:"male",   l:"男性角色"},
+            {v:"female", l:"女性角色"},
+            {v:"both",   l:"男女都抽"},
+            {v:"na",     l:"不在意性别"}
+          ] },
+        { id:"x2", type:"multi", text:"一个角色最吸引你的是什么?(最多选 4 项)", required:true, maxSelect:4, randomize:true,
+          options:[
+            {v:"look",  l:"外观设计(立绘 / 建模)"},
+            {v:"person",l:"性格塑造(人设 / 台词)"},
+            {v:"cv",    l:"声优配音"},
+            {v:"story", l:"剧情与背景故事"},
+            {v:"power", l:"强度与战斗手感"},
+            {v:"bond",  l:"与其他角色的羁绊关系"}
+          ] },
+        { id:"x3", type:"matrix", text:"看到带以下标签的角色,你的真实感受是?", required:true,
+          rows:[
+            {v:"yujie",  l:"高冷御姐"},
+            {v:"yuanqi", l:"元气少女"},
+            {v:"shota",  l:"正太 / 少年"},
+            {v:"animal", l:"兽耳 / 非人特征"},
+            {v:"bingjiao",l:"病娇"},
+            {v:"sanwu",  l:"三无冷面"},
+            {v:"ojou",   l:"大小姐 / 傲娇"},
+            {v:"wuxia",  l:"侠客武侠风"},
+            {v:"mech",   l:"机械义体 / 赛博风"},
+            {v:"ojisan", l:"大叔 / 沧桑系"},
+            {v:"attn",   l:"为确认您在认真作答,本题请选择「中立」", attn:"neutral"}
+          ],
+          cols:[{v:"hate",l:"很不喜欢"},{v:"dislike",l:"不太喜欢"},{v:"neutral",l:"中立"},{v:"like",l:"比较喜欢"},{v:"love",l:"非常喜欢"}],
+          hint:"全部随机呈现;喜欢就是喜欢,不喜欢也不用客气。" },
+        { id:"x4", type:"single", text:"决定你是否抽一个角色,主要看?", required:true,
+          options:[
+            {v:"power", l:"强度 / 版本答案"},
+            {v:"xp",    l:"XP,喜欢就抽"},
+            {v:"both",  l:"强度和 XP 都要"},
+            {v:"story", l:"剧情需要,为爱发电"}
+          ] },
+        { id:"x5", type:"single", text:"为了拿到一个心仪角色,你最多能接受多少抽?", required:true,
+          showIf:a=>a.x4==="xp"||a.x4==="both"||a.x4==="story",
+          options:[
+            {v:"lt50",  l:"50 抽以内,不出就算"},
+            {v:"50-100",l:"50–100 抽"},
+            {v:"100-180",l:"100–180 抽"},
+            {v:"full",  l:"大保底也必须拿到"},
+            {v:"none",  l:"从不刻意抽"}
+          ] }
+      ]
+    },
+    /* ---------- 块 3:消费与购买力 ---------- */
+    {
+      id: "pay", title: "消费与购买力", sub: "想知道你的钱都花在哪、能花多少。这直接决定我们该把内容做给谁。全部匿名,放心填。",
+      questions: [
+        { id:"p1", type:"single", text:"过去 6 个月,你月均在本游戏上花多少?", required:true,
+          options:[
+            {v:"0",      l:"0 元(白嫖党)"},
+            {v:"lt30",   l:"30 元以内"},
+            {v:"30-98",  l:"30–98 元(月卡 / 战令档)"},
+            {v:"98-328", l:"98–328 元"},
+            {v:"328-1000",l:"328–1000 元"},
+            {v:"gt1000", l:"1000 元以上"}
+          ] },
+        { id:"p2", type:"multi", text:"这些钱主要花在哪些地方?(可多选)", required:true,
+          options:[
+            {v:"char",  l:"角色池"},
+            {v:"weapon",l:"武器 / 装备池"},
+            {v:"skin",  l:"皮肤 / 时装"},
+            {v:"pass",  l:"月卡 / 战令"},
+            {v:"fund",  l:"成长基金 / 首充"},
+            {v:"merch", l:"官方周边"},
+            {v:"none",  l:"基本不花钱"}
+          ] },
+        { id:"p3", type:"multi", text:"过去一年,游戏相关的「线上」消费买过哪些?(最多 4 项)", required:true, maxSelect:4, randomize:true,
+          options:[
+            {v:"steam", l:"Steam / 主机商店的正版游戏"},
+            {v:"digital",l:"数字设定集 / 原声集 / 电子刊"},
+            {v:"sub",   l:"影视 / 音乐平台会员(为追番追剧)"},
+            {v:"cloud", l:"云游戏 / 加速器服务"},
+            {v:"creator",l:"主播打赏 / 内容平台充电"},
+            {v:"none",  l:"都没有"}
+          ] },
+        { id:"p4", type:"multi", text:"过去一年,游戏相关的「线下」消费买过哪些?(最多 4 项)", required:true, maxSelect:4, randomize:true,
+          options:[
+            {v:"figure",l:"手办 / 模型 / 可动"},
+            {v:"goods", l:"徽章立牌卡等谷子"},
+            {v:"expo",  l:"漫展 / 游戏展门票"},
+            {v:"cafe",  l:"联动主题餐饮 / 快闪店"},
+            {v:"trip",  l:"圣地巡礼 / 主题旅行"},
+            {v:"apparel",l:"联名服饰 / 痛包"},
+            {v:"none",  l:"都没有"}
+          ] },
+        { id:"p5", type:"single", text:"一年下来,你全部娱乐消费(游戏 + 周边 + 会员 + 演出等)大约?", required:true,
+          options:[
+            {v:"lt500",  l:"500 元以内"},
+            {v:"500-2000",l:"500–2000 元"},
+            {v:"2000-5000",l:"2000–5000 元"},
+            {v:"5000-10k",l:"5000–1 万元"},
+            {v:"gt10k",  l:"1 万元以上"},
+            {v:"unknown",l:"没算过"}
+          ],
+          hint:"这题衡量你的「总购买力天花板」。" },
+        { id:"psm", type:"psm", required:true, unit:"元",
+          qs:[
+            {k:"tooCheap",    label:"一款你喜欢的角色的限定时装,定价低于多少钱你会<b>怀疑品质有问题</b>?"},
+            {k:"cheap",       label:"定价多少钱你会觉得<b>很划算</b>、闭眼买?"},
+            {k:"expensive",   label:"定价多少钱你开始觉得<b>有点贵</b>,但咬咬牙还行?"},
+            {k:"tooExpensive",label:"定价多少钱你觉得<b>太贵</b>,肯定不买?"}
+          ],
+          hint:"凭直觉填数字即可,四题顺序随机,避免锚定。" },
+        { id:"gg", type:"gg", required:true,
+          pricePoints:[18, 42, 68, 98, 148],
+          scale:[{v:5,l:"一定买"},{v:4,l:"大概率买"},{v:3,l:"不一定"},{v:2,l:"大概率不买"},{v:1,l:"一定不买"}],
+          text:"如果传说品质的时装直接定价如下,你会买吗?",
+          hint:"逐档测购买意愿,用于估算需求曲线与收入最优价。" }
+      ]
+    },
+    /* ---------- 块 4:版本喜爱与体系满意度 ---------- */
+    {
+      id: "ver", title: "版本体验与体系满意度", sub: "在玩 / 玩过的玩家请评价「本游戏」的当前版本。已弃坑的玩家会看到专属的离开原因题。",
+      questions: [
+        { id:"v1", type:"nps", required:true, showIf:a=>a.s5!=="quit",
+          text:"你有多大可能把「本游戏」推荐给朋友?",
+          hint:"0 = 完全不可能,10 = 非常可能。" },
+        { id:"v2", type:"csat", required:true, showIf:a=>a.s5!=="quit",
+          text:"对当前版本的总体满意度?",
+          cols:[{v:1,l:"很不满意"},{v:2,l:"不满意"},{v:3,l:"一般"},{v:4,l:"满意"},{v:5,l:"非常满意"}] },
+        { id:"v3", type:"matrix", required:true, showIf:a=>a.s5!=="quit", painpoint:true,
+          text:"对以下各体系的满意程度?(这是「哪里要改」最直接的信号)",
+          rows:[
+            {v:"combat", l:"战斗手感与打击感"},
+            {v:"story",  l:"剧情叙事质量"},
+            {v:"balance",l:"新角色设计与平衡"},
+            {v:"monetize",l:"付费压力(氪金体验)"},
+            {v:"event",  l:"活动与更新节奏"},
+            {v:"drought",l:"长草期的内容安排"},
+            {v:"social", l:"社交与协作玩法"},
+            {v:"tech",   l:"优化与稳定性(闪退 / 发热 / 卡顿)"},
+            {v:"service",l:"福利发放与客服响应"},
+            {v:"attn",   l:"为确认您在认真作答,本题请选择「一般」", attn:"neutral"}
+          ],
+          cols:[{v:"vbad",l:"很不满意"},{v:"bad",l:"不满意"},{v:"neutral",l:"一般"},{v:"good",l:"满意"},{v:"vgood",l:"非常满意"}] },
+        { id:"v4", type:"single", required:true, showIf:a=>a.s5==="quit",
+          text:"你弃坑的最主要原因是什么?(单选最核心的)",
+          options:[
+            {v:"grind",  l:"太肝,日常负担重"},
+            {v:"pay",    l:"太氪,付费压力大"},
+            {v:"content",l:"内容消耗完,没东西玩"},
+            {v:"bored",  l:"玩法腻了"},
+            {v:"friends",l:"朋友都不玩了"},
+            {v:"device", l:"设备带不动"}
+          ] },
+        { id:"v5", type:"single", required:true,
+          text:"版本更新的节奏,你觉得?",
+          options:[
+            {v:"fast",  l:"太快,跟不上"},
+            {v:"right", l:"刚刚好"},
+            {v:"slow",  l:"太慢,长期长草"},
+            {v:"unstable",l:"忽快忽慢,不稳定"}
+          ] }
+      ]
+    },
+    /* ---------- 块 5:玩法与角色形象接受度(Kano) ---------- */
+    {
+      id: "kano", title: "新玩法与角色形象接受度", sub: "每个方向问两次——「有它」和「没有它」你的感受。凭直觉快速答,这正是 Kano 方法:分清哪些是底线、哪些是惊喜。",
+      questions: [
+        { id:"kano1", type:"kano", required:true,
+          features:[
+            {id:"home",  name:"家园 / 基地系统", desc:"可自由装修布置的自建空间,好友可参观"},
+            {id:"rogue", name:"肉鸽化玩法", desc:"每局随机流派与构筑,重开不重样"},
+            {id:"dress", name:"深度捏脸与染色", desc:"角色外观自由定制,时装可改色"},
+            {id:"sweep", name:"扫荡与自动战斗", desc:"日常任务一键完成,减少重复劳动"},
+            {id:"beast", name:"兽耳 / 非人形角色线", desc:"系统性推出特色种族角色"}
+          ],
+          levelsF:["我很喜欢它","这是理所应当的","无所谓 / 中立","勉强能接受","我不喜欢这样"],
+          levelsD:["我很喜欢这样(没有反而好)","这是理所应当的","无所谓 / 中立","勉强能接受","我很在意它没有"] }
+      ]
+    },
+    /* ---------- 块 6:未来内容优先级(MaxDiff) ---------- */
+    {
+      id: "maxdiff", title: "未来内容,谁最重要?", sub: "与其让所有内容都打 9 分,不如每次只看 4 个、逼你选<b>最重要和最不重要</b>——这样得到的优先级才可靠(MaxDiff 方法)。",
+      questions: [
+        { id:"md1", type:"maxdiff", required:true,
+          items:[
+            {id:"story", l:"更多主线与角色剧情"},
+            {id:"char",  l:"高稀有新角色"},
+            {id:"mode",  l:"可常驻的全新玩法模式"},
+            {id:"skin",  l:"高品质时装与外观"},
+            {id:"lore",  l:"世界观衍生内容(设定集 / 动画短片)"},
+            {id:"social",l:"多人协作玩法(组队副本 / 公会战)"},
+            {id:"ease",  l:"养成减负(材料获取更友好)"},
+            {id:"pvp",   l:"竞技玩法(排位 / 对抗)"}
+          ],
+          perTask:4 }
+      ]
+    },
+    /* ---------- 块 7:联动期待 ---------- */
+    {
+      id: "link", title: "联动,你想看什么?", sub: "帮我们决定该去找谁谈合作、用什么形式落地。",
+      questions: [
+        { id:"l1", type:"multi", text:"你最想看到哪类联动?(最多选 3 项)", required:true, maxSelect:3, randomize:true,
+          options:[
+            {v:"anime", l:"国民级动漫 / 番剧 IP"},
+            {v:"culture",l:"国风文化(博物馆 / 非遗)"},
+            {v:"food",  l:"茶饮 / 快餐(主题店与联名包装)"},
+            {v:"toy",   l:"潮玩手办品牌"},
+            {v:"tech",  l:"数码 3C(手机 / 外设)"},
+            {v:"drama", l:"影视 / 剧集"},
+            {v:"music", l:"音乐 / 虚拟歌手"},
+            {v:"game",  l:"老牌单机游戏 IP"}
+          ] },
+        { id:"l2", type:"single", text:"联动形式里你最吃哪一套?", required:true,
+          options:[
+            {v:"char", l:"游戏内联动角色 / 皮肤"},
+            {v:"quest",l:"专属联动剧情活动"},
+            {v:"store",l:"线下主题店与打卡点"},
+            {v:"merch",l:"实用联名周边(外设 / 生活物件)"}
+          ] },
+        { id:"l3", type:"open", text:"具体写下你最希望联动的 IP 或品牌(选填):",
+          required:false, placeholder:"例如:某某番剧 / 某某博物馆 / 某某饮料品牌" }
+      ]
+    },
+    /* ---------- 块 8:吐槽与期待(开放题) ---------- */
+    {
+      id: "open", title: "最后,畅所欲言", sub: "开放题放在最后,避免影响前面的量化判断。写得越具体,越可能被排进开发计划。",
+      questions: [
+        { id:"o1", type:"open", text:"未来最希望官方做的一件事是什么?(内容 / 功能 / 福利都行)", required:false,
+          placeholder:"例如:希望出XX玩法 / 优化XX体验 / 提高XX福利" },
+        { id:"o2", type:"open", text:"现有体系里,你最想吐槽的一点是什么?", required:false,
+          placeholder:"具体场景比笼统评价更有用,例如『上周的活动要求…结果…』" }
+      ]
+    }
+  ],
+  screenout: {
+    title: "本次调查到此结束",
+    body: "本次调查面向游戏玩家。感谢你愿意点进来——不匹配时提前结束是对你时间的尊重。欢迎把问卷转给身边玩的朋友。"
+  },
+  done: {
+    title: "问卷完成,感谢你的反馈!",
+    body: "你的回答已保存在本设备(演示环境用 localStorage;正式投放请接入社区自己的收集后端)。点击下方可查看分析仪表盘或导出数据。"
+  }
+};
+
+/* ---------------- 工具 ---------------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function mulberry32(seed){ return function(){ let t = seed += 0x6D2B79F5; t = Math.imul(t ^ t>>>15, t|1); t ^= t + Math.imul(t ^ t>>>7, t|61); return ((t ^ t>>>14)>>>0)/4294967296; }; }
+function shuffled(arr, rnd){ const a=arr.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+/* ---------------- 状态 ---------------- */
+let S = null;
+const KEY = "game_survey_state";
+
+function freshState(){
+  const seed = Math.floor(Math.random()*2**31);
+  return { rid: "R"+seed.toString(36).toUpperCase(), seed, page: "intro",
+           answers: {}, orders: {}, flags: {attnFail:[], straightliner:false}, started: Date.now(), doneTime:null };
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function load(){ try{ const raw=localStorage.getItem(KEY); if(raw){ S=JSON.parse(raw); return true; } }catch(e){} return false; }
+
+/* ---------------- 页面调度 ---------------- */
+function allQuestions(){
+  const out=[];
+  SURVEY.blocks.forEach((b,bi)=>b.questions.forEach(q=>out.push({block:bi, ...q})));
+  return out;
+}
+function visibleQuestions(){
+  return allQuestions().filter(q => !q.showIf || q.showIf(S.answers));
+}
+function updateProgress(){
+  const vis = visibleQuestions();
+  const done = vis.filter(q => answered(q)).length;
+  $("#progFill").style.width = Math.round(done/vis.length*100)+"%";
+}
+function answered(q){
+  const v = S.answers[q.id];
+  if(v===undefined || v===null) return false;
+  if(Array.isArray(v)) return v.length>0;
+  if(q.type==="kano") return (v.features||[]).length === q.features.length;
+  if(q.type==="psm") return ["tooCheap","cheap","expensive","tooExpensive"].every(k=>v[k]>0);
+  if(q.type==="maxdiff") return (v.tasks||[]).length === q.items.length;
+  if(q.type==="gg") return Object.keys(v).length === q.pricePoints.length;
+  if(q.type==="matrix") return q.rows.every(r=>v[r.v]!==undefined);
+  return true;
+}
+function qWarn(q){
+  if(!answered(q)) return true;
+  if(q.type==="psm"){ const v=S.answers[q.id]; const vals=["tooCheap","cheap","expensive","tooExpensive"].map(k=>v[k]);
+    if(!(vals[0]<vals[1] && vals[1]<vals[2] && vals[2]<vals[3])) return "价格应满足:太便宜 < 很划算 < 有点贵 < 太贵,请调整顺序矛盾的填写。"; }
+  return false;
+}
+
+function render(){
+  const st = $("#stage");
+  $("#hdr").textContent = SURVEY.meta.title;
+  $("#progTrack").classList.toggle("hidden", S.page==="intro" || S.page==="done" || S.page==="screenout");
+  if(S.page==="intro")        return renderIntro(st);
+  if(S.page==="screenout"||S.page==="screenoutDone") return renderScreenout(st);
+  if(S.page==="done")         return renderDone(st);
+  return renderBlock(st);
+}
+
+/* ---------------- 欢迎页 ---------------- */
+function renderIntro(st){
+  st.innerHTML = `
+    <div class="card">
+      <div class="blocktitle">欢迎 · 知情同意</div>
+      <h2 style="margin-bottom:10px">${esc(SURVEY.meta.title)}</h2>
+      <p class="muted">${SURVEY.meta.productNote}</p>
+      <p class="mt16">${SURVEY.meta.intro}</p>
+      <p class="muted mt8">预计用时:${esc(SURVEY.meta.estMinutes)} 分钟 · 完全匿名 · 可随时退出</p>
+      <div class="mt24">
+        <div class="opt"><input type="checkbox" id="consent"><label for="consent" style="cursor:pointer">${esc(SURVEY.meta.consentLabel)}</label></div>
+      </div>
+      <div class="err" id="err"></div>
+      <div class="btnrow">
+        <button class="btn-p" id="startBtn">开始作答</button>
+        <button class="btn-ghost" id="demoBtn">演示模式:载入模拟样本 → 直接看分析仪表盘</button>
+      </div>
+      <p class="legend mt16">调研方法内建:甄别与弃坑分支 · 选项/题序/矩阵行随机化 · 注意力检查 · 直线作答检测 · XP 标签量表 · 消费档位与线上线下购买力 · Kano 玩法接受度 · MaxDiff 内容优先级 · 皮肤定价 PSM + Gabor-Granger · 体系满意度痛点表 · Cronbach's α · CSV/JSON 导出</p>
+    </div>`;
+  $("#startBtn").onclick = () => {
+    if(!$("#consent").checked){ $("#err").textContent="请先勾选知情同意。"; $("#err").style.display="block"; return; }
+    S.page = 0; save(); render();
+  };
+  $("#demoBtn").onclick = () => { loadDemo(); };
+}
+
+/* ---------------- 甄别终止页 ---------------- */
+function renderScreenout(st){
+  st.innerHTML = `<div class="card done-big">
+    <div class="ic">🙏</div><h2>${esc(SURVEY.screenout.title)}</h2>
+    <p class="muted mt8">${SURVEY.screenout.body}</p></div>`;
+  S.page = "screenoutDone"; save();
+}
+
+/* ---------------- 完成页 ---------------- */
+function renderDone(st){
+  st.innerHTML = `<div class="card">
+    <div class="done-big">
+      <div class="ic">🎮</div><h2>${esc(SURVEY.done.title)}</h2>
+      <p class="muted mt8">${SURVEY.done.body}</p>
+      <p class="muted" style="font-size:12.5px">受访者编号:${esc(S.rid)} · 用时 ${Math.max(1,Math.round((S.doneTime-S.started)/60000))} 分钟</p>
+    </div>
+    <div class="btnrow" style="justify-content:center">
+      <button class="btn-p" id="dashBtn">查看分析仪表盘</button>
+      <button class="btn-s" id="csvBtn2">导出 CSV</button>
+      <button class="btn-s" id="restartBtn">重新开始(新受访者)</button>
+    </div></div>`;
+  const list = collectList();
+  if(list.length && !list.find(r=>r.rid===S.rid)) list.push({rid:S.rid, ...S.answers});
+  saveCollected(list);
+  $("#dashBtn").onclick = ()=>renderDash(list);
+  $("#csvBtn2").onclick = ()=>exportCSV(list);
+  $("#restartBtn").onclick = ()=>{ S=freshState(); save(); render(); };
+}
+
+/* ---------------- 问卷块 ---------------- */
+function renderBlock(st){
+  const bi = S.page;
+  const block = SURVEY.blocks[bi];
+  const vis = visibleQuestions().filter(q=>q.block===bi);
+  if(vis.length===0){ return next(); }
+
+  let html = `<div class="card"><div class="blocktitle">第 ${bi+1} 部分 / 共 ${SURVEY.blocks.length}</div>
+    <h2 style="margin-bottom:4px">${block.title}</h2>
+    <p class="blocksub">${block.sub}</p>`;
+  for(const q of vis){ html += renderQuestion(q); }
+  html += `<div class="err" id="err"></div>
+    <div class="btnrow">
+      ${bi>0 ? `<button class="btn-s" id="prevBtn">上一部分</button>` : ""}
+      <button class="btn-p" id="nextBtn">${bi===SURVEY.blocks.length-1?"提交问卷":"下一部分"}</button>
+    </div></div>`;
+  st.innerHTML = html;
+  bindQuestionEvents(vis);
+  updateProgress();
+
+  $("#nextBtn").onclick = () => {
+    for(const q of vis){
+      if(q.required && answered(q)!==true){
+        $("#err").textContent = "还有必答题未完成(带 * 号处)。";
+        $("#err").style.display="block"; return;
+      }
+      if(q.type==="psm" && answered(q)){ const w=qWarn(q); if(typeof w==="string"){ $("#err").textContent=w; $("#err").style.display="block"; return; } }
+    }
+    // 直线作答检测(对页面上的矩阵题,温和提示不阻断)
+    const mq = vis.find(q=>q.type==="matrix");
+    if(mq && S.answers[mq.id]){
+      const vals = Object.values(S.answers[mq.id]);
+      if(vals.length>3 && new Set(vals).size===1 && !S.flags.straightliner){
+        S.flags.straightliner = true;
+        if(!confirm("注意到你在满意度矩阵里全部选择了同一选项。如果你真心这么想,请直接继续;如是快速点击,可点「上一部分」回去修改。仍要继续吗?")) return;
+      }
+    }
+    next();
+  };
+  const pb=$("#prevBtn"); if(pb) pb.onclick = prev;
+}
+function next(){ if(S.page>=SURVEY.blocks.length-1){ finish(); } else { S.page++; save(); render(); window.scrollTo(0,0);} }
+function prev(){ if(S.page>0){ S.page--; save(); render(); window.scrollTo(0,0);} }
+function finish(){ S.doneTime = Date.now(); S.page="done"; save(); render(); window.scrollTo(0,0); }
+
+/* ---------------- 题型渲染 ---------------- */
+function renderQuestion(q){
+  let h = `<div class="q" data-qid="${q.id}">`;
+  if(q.showIf) h += `<span class="qmeta">条件分支题</span>`;
+  h += `<div class="qtext">${q.text}${q.required?`<span class="req">*</span>`:`<span class="muted" style="font-size:12px">(选填)</span>`}</div>`;
+  if(q.hint) h += `<div class="qhint">${q.hint}</div>`;
+
+  const ord = getOptionOrder(q);
+
+  if(q.type==="single"){
+    h += ord.map(i=>{ const o=q.options[i];
+      return `<label class="opt" data-v="${o.v}"><input type="radio" name="${q.id}" value="${esc(o.v)}" ${S.answers[q.id]===o.v?"checked":""}><span>${o.l}</span></label>`;
+    }).join("");
+  }
+  else if(q.type==="multi"){
+    const sel = S.answers[q.id]||[];
+    h += ord.map(i=>{ const o=q.options[i];
+      return `<label class="opt" data-v="${o.v}"><input type="checkbox" name="${q.id}" value="${esc(o.v)}" ${sel.includes(o.v)?"checked":""}><span>${o.l}${q.maxSelect?` <span class="tag">限选 ${q.maxSelect} 项</span>`:""}</span></label>`;
+    }).join("");
+  }
+  else if(q.type==="matrix"){
+    const ans = S.answers[q.id]||{};
+    const rord = getRowOrder(q);
+    h += `<table class="matrix"><tr><td></td>${q.cols.map(c=>`<th>${esc(c.l)}</th>`).join("")}</tr>`;
+    for(const ri of rord){
+      const r = q.rows[ri];
+      h += `<tr><td>${esc(r.l)}${r.attn?`<br><span class="attn-flag">⚠ 注意力检查题</span>`:""}</td>`;
+      for(const c of q.cols){
+        h += `<td><label><input type="radio" name="${q.id}_${r.v}" data-row="${r.v}" value="${c.v}" ${ans[r.v]===c.v?"checked":""}></label></td>`;
+      }
+      h += `</tr>`;
+    }
+    h += `</table>`;
+  }
+  else if(q.type==="ces" || q.type==="csat"){
+    const v = S.answers[q.id];
+    h += `<div class="chiprow">`+q.cols.map(c=>`<span class="chip ${v===c.v?"sel":""}" data-v="${c.v}">${esc(c.l)}</span>`).join("")+`</div>`;
+  }
+  else if(q.type==="nps"){
+    const v = S.answers[q.id];
+    h += `<div class="chiprow">`+Array.from({length:11},(_,i)=>`<span class="chip ${v===i?"sel":""}" data-v="${i}" style="min-width:34px;text-align:center">${i}</span>`).join("")+`</div>`;
+  }
+  else if(q.type==="kano"){
+    const ans = S.answers[q.id] || {features:[], f:{}, d:{}};
+    const forder = ans.features.length ? ans.features : shuffled(q.features.map(f=>f.id), mulberry32(S.seed+7));
+    S.answers[q.id] = ans; ans.features = forder;
+    h += forder.map(fid=>{
+      const f = q.features.find(x=>x.id===fid);
+      return `<div class="kano-feat"><h4>${esc(f.name)}</h4><p>${esc(f.desc)}</p>
+        <div class="kano-pair"><div class="pl">① 如果<b>有</b>它,你的感受:</div>
+          <div class="chiprow" data-part="f" data-fid="${fid}">${q.levelsF.map((l,i)=>`<span class="chip ${ans.f[fid]===i+1?"sel":""}" data-v="${i+1}">${esc(l)}</span>`).join("")}</div></div>
+        <div class="kano-pair"><div class="pl">② 如果<b>没有</b>它,你的感受:</div>
+          <div class="chiprow" data-part="d" data-fid="${fid}">${q.levelsD.map((l,i)=>`<span class="chip ${ans.d[fid]===i+1?"sel":""}" data-v="${i+1}">${esc(l)}</span>`).join("")}</div></div>
+        </div>`;
+    }).join("");
+  }
+  else if(q.type==="maxdiff"){
+    const ans = S.answers[q.id] || {tasks:[]};
+    const T = q.items.length, K = q.perTask;
+    if(!ans.tasks.length){
+      ans.tasks = Array.from({length:T},(_,i)=>({ items: Array.from({length:K},(_,j)=>(i+j)%T), best:null, worst:null }));
+      S.answers[q.id]=ans;
+    }
+    h += ans.tasks.map((t,ti)=>`<div class="md-card"><h4>第 ${ti+1} 组 / 共 ${ans.tasks.length} 组</h4>
+      ${t.items.map(i0=>`<div class="md-item"><span>${esc(q.items[i0].l)}</span>
+        <span class="bestw"><button class="md-btn best ${t.best===i0?"sel":""}" data-t="${ti}" data-i="${i0}" data-k="best">最重要</button>
+        <button class="md-btn worst ${t.worst===i0?"sel":""}" data-t="${ti}" data-i="${i0}" data-k="worst">最不重要</button></span></div>`).join("")}
+      </div>`).join("");
+  }
+  else if(q.type==="psm"){
+    const ans = S.answers[q.id]||{};
+    const porder = ans.qorder || shuffled(q.qs.map(x=>x.k), mulberry32(S.seed+13));
+    ans.qorder = porder; S.answers[q.id]=ans;
+    h += porder.map((k,i)=>{ const qq = q.qs.find(x=>x.k===k);
+      return `<div class="psm-row"><span class="lbl">${i+1}. ${qq.label}</span><input type="number" min="0" step="1" data-k="${k}" value="${ans[k]??""}" placeholder="0"></div>`;
+    }).join("") + `<div class="muted" style="font-size:12.5px">单位:${esc(q.unit)}</div>`;
+  }
+  else if(q.type==="gg"){
+    const ans = S.answers[q.id]||{};
+    h += q.pricePoints.map(p=>`<div class="psm-row"><span class="lbl" style="font-weight:600">¥${p}</span>
+      <span class="chiprow">${q.scale.map(c=>`<span class="chip ${ans[p]===c.v?"sel":""}" data-p="${p}" data-v="${c.v}" style="padding:4px 10px;font-size:12.5px">${esc(c.l)}</span>`).join("")}</span></div>`).join("");
+  }
+  else if(q.type==="open"){
+    h += `<textarea data-open="${q.id}" placeholder="${esc(q.placeholder||"")}">${esc(S.answers[q.id]||"")}</textarea>`;
+  }
+  h += `</div>`;
+  return h;
+}
+
+/* 选项/矩阵行随机:同受访者会话内固定 */
+function getOptionOrder(q){
+  if(!q.randomize) return q.options ? q.options.map((_,i)=>i) : [];
+  if(!S.orders[q.id]) S.orders[q.id] = shuffled(q.options.map((_,i)=>i), mulberry32(S.seed + q.id.length*31 + q.id.charCodeAt(0)));
+  return S.orders[q.id];
+}
+function getRowOrder(q){
+  const key = q.id+"#rows";
+  if(!S.orders[key]) S.orders[key] = shuffled(q.rows.map((_,i)=>i), mulberry32(S.seed + q.id.length*17 + q.id.charCodeAt(0)));
+  return S.orders[key];
+}
+
+/* ---------------- 事件绑定 ---------------- */
+function bindQuestionEvents(vis){
+  for(const q of vis){
+    const el = document.querySelector(`.q[data-qid="${q.id}"]`); if(!el) continue;
+    if(q.type==="single"){
+      el.querySelectorAll("input[type=radio]").forEach(r=>r.onchange=()=>{
+        const before = visibleQuestions().length;
+        S.answers[q.id]=r.value;
+        const o=q.options.find(x=>x.v===r.value);
+        if(o&&o.terminate){ S.answers[q.id+"_terminated"]=true; save(); return renderScreenout($("#stage")); }
+        save();
+        if(visibleQuestions().length!==before) render(); else updateProgress();
+      });
+    }
+    else if(q.type==="multi"){
+      el.querySelectorAll("input[type=checkbox]").forEach(c=>c.onchange=()=>{
+        let sel=[...el.querySelectorAll("input:checked")].map(x=>x.value);
+        if(q.maxSelect && sel.length>q.maxSelect){ c.checked=false; sel=sel.slice(0,q.maxSelect);
+          el.querySelectorAll("input:checked").forEach(x=>{ if(!sel.includes(x.value)) x.checked=false; }); }
+        const before = visibleQuestions().length;
+        S.answers[q.id]=sel; save();
+        if(visibleQuestions().length!==before) render();
+      });
+    }
+    else if(q.type==="matrix"){
+      el.querySelectorAll("input[type=radio]").forEach(r=>r.onchange=()=>{
+        const a=S.answers[q.id]||{}; a[r.dataset.row]=r.value; S.answers[q.id]=a; save(); updateProgress();
+      });
+    }
+    else if(q.type==="ces"||q.type==="csat"||q.type==="nps"){
+      el.querySelectorAll(".chip").forEach(ch=>ch.onclick=()=>{
+        el.querySelectorAll(".chip").forEach(x=>x.classList.remove("sel")); ch.classList.add("sel");
+        S.answers[q.id]= +ch.dataset.v; save(); updateProgress();
+      });
+    }
+    else if(q.type==="kano"){
+      el.querySelectorAll(".chiprow").forEach(row=>{
+        row.querySelectorAll(".chip").forEach(ch=>ch.onclick=()=>{
+          row.querySelectorAll(".chip").forEach(x=>x.classList.remove("sel")); ch.classList.add("sel");
+          const a=S.answers[q.id]; const part=row.dataset.part, fid=row.dataset.fid;
+          a[part][fid]=+ch.dataset.v; save(); updateProgress();
+        });
+      });
+    }
+    else if(q.type==="maxdiff"){
+      el.querySelectorAll(".md-btn").forEach(b=>b.onclick=()=>{
+        const t=+b.dataset.t, i=+b.dataset.i, k=b.dataset.k;
+        const a=S.answers[q.id]; const task=a.tasks[t];
+        if(k==="best"){ task.best = (task.best===i?null:i); if(task.best!==null && task.worst===task.best) task.worst=null; }
+        else { task.worst = (task.worst===i?null:i); if(task.worst!==null && task.best===task.worst) task.best=null; }
+        save(); updateProgress(); render();
+      });
+    }
+    else if(q.type==="psm"){
+      el.querySelectorAll("input[type=number]").forEach(inp=>inp.oninput=()=>{
+        const a=S.answers[q.id]||{}; a[inp.dataset.k]= inp.value===""?null:+inp.value;
+        if(inp.value==="") delete a[inp.dataset.k]; S.answers[q.id]=a; save(); updateProgress();
+      });
+    }
+    else if(q.type==="gg"){
+      el.querySelectorAll(".chip").forEach(ch=>ch.onclick=()=>{
+        const p=ch.dataset.p; const a=S.answers[q.id]||{};
+        el.querySelectorAll(`.chip[data-p="${p}"]`).forEach(x=>x.classList.remove("sel")); ch.classList.add("sel");
+        a[p]=+ch.dataset.v; S.answers[q.id]=a; save(); updateProgress();
+      });
+    }
+    else if(q.type==="open"){
+      el.querySelector("textarea").oninput = e=>{ S.answers[q.id]=e.target.value; save(); };
+    }
+  }
+}
+
+/* =====================================================================
+   分析算法(全部按题库动态定位,换题库无需改算法)
+===================================================================== */
+const QID = {
+  nps:  ()=>allQuestions().find(q=>q.type==="nps")?.id,
+  csat: ()=>allQuestions().find(q=>q.type==="csat")?.id,
+  matrix:()=>allQuestions().find(q=>q.type==="matrix")?.id,
+  painpoint:()=>allQuestions().find(q=>q.type==="matrix"&&q.painpoint)?.id,
+  kano: ()=>allQuestions().find(q=>q.type==="kano")?.id,
+  maxdiff:()=>allQuestions().find(q=>q.type==="maxdiff")?.id,
+  psm:  ()=>allQuestions().find(q=>q.type==="psm")?.id,
+  gg:   ()=>allQuestions().find(q=>q.type==="gg")?.id
+};
+
+/* NPS */
+function calcNPS(list, qid){
+  const vals = list.map(r=>r[qid]).filter(v=>v!==undefined&&v!==null);
+  if(!vals.length) return null;
+  const p = vals.filter(v=>v>=9).length, d = vals.filter(v=>v<=6).length;
+  return { n: vals.length, prom: p/vals.length, detr: d/vals.length,
+           score: Math.round((p/vals.length - d/vals.length)*100), dist: vals };
+}
+
+/* Kano */
+const KANO_TABLE = [
+  ["Q","A","A","A","O"],
+  ["R","Q","M","M","M"],
+  ["A","M","I","I","M"],
+  ["A","M","I","I","M"],
+  ["R","R","R","R","Q"]
+];
+function calcKano(list, qid){
+  const q = allQuestions().find(x=>x.id===qid);
+  const feats = {};
+  q.features.forEach(f=>feats[f.id]={id:f.id,name:f.name,counts:{A:0,O:0,M:0,I:0,R:0,Q:0},n:0});
+  list.forEach(r=>{
+    const k = r[qid]; if(!k||!k.f) return;
+    for(const fid in feats){
+      const f=k.f[fid], d=k.d?k.d[fid]:undefined;
+      if(f&&d&&f>=1&&f<=5&&d>=1&&d<=5){ feats[fid].counts[KANO_TABLE[f-1][d-1]]++; feats[fid].n++; }
+    }
+  });
+  for(const fid in feats){
+    const c=feats[fid].counts, den=c.A+c.O+c.M+c.I;
+    if(den>0){
+      feats[fid].better = (c.A+c.O)/den;
+      feats[fid].worse  = -((c.O+c.M)/den);
+      const entries=[["A",c.A],["O",c.O],["M",c.M],["I",c.I],["R",c.R]].sort((a,b)=>b[1]-a[1]);
+      feats[fid].cat = entries[0][0];
+    } else { feats[fid].better=0; feats[fid].worse=0; feats[fid].cat="-"; }
+  }
+  return feats;
+}
+
+/* MaxDiff:净胜率 =(最重要 − 最不重要)/ 曝光 */
+function calcMaxDiff(list, qid){
+  const q = allQuestions().find(x=>x.id===qid);
+  const items = {};
+  q.items.forEach(it=>items[it.id]={id:it.id,name:it.l,best:0,worst:0,shown:0});
+  const idKeys = Object.keys(items);
+  const K = q.perTask;
+  list.forEach(r=>{
+    const m = r[qid]; if(!m||!m.tasks) return;
+    m.tasks.forEach((t,ti)=>{
+      if(t.best===null||t.worst===null||t.best===undefined||t.worst===undefined) return;
+      Array.from({length:K},(_,j)=>(ti+j)%idKeys.length).forEach(ix=>{ items[idKeys[ix]].shown++; });
+      items[idKeys[t.best]].best++;
+      items[idKeys[t.worst]].worst++;
+    });
+  });
+  const arr = Object.values(items);
+  arr.forEach(it=>{ it.net = it.shown? (it.best-it.worst)/it.shown : 0; });
+  return arr.sort((a,b)=>b.net-a.net);
+}
+
+/* 满意度矩阵:各体系均值与不满意率(痛点表) */
+function calcMatrixMeans(list, qid){
+  const q = allQuestions().find(x=>x.id===qid);
+  if(!q) return null;
+  const cv = q.cols.map(c=>c.v);
+  const out=[];
+  for(const row of q.rows){
+    if(row.attn) continue;
+    const vals = list.map(r=>r[qid]?r[qid][row.v]:undefined)
+      .filter(v=>v!==undefined&&v!==null)
+      .map(v=>{ const ix=cv.indexOf(v); return ix<0?null:ix+1; })
+      .filter(v=>v!==null);
+    if(!vals.length) continue;
+    const mean = vals.reduce((a,b)=>a+b,0)/vals.length;
+    const diss = vals.filter(v=>v<=2).length/vals.length;
+    out.push({l:row.l, mean, diss, n:vals.length});
+  }
+  return out.length? out.sort((a,b)=>a.mean-b.mean) : null;
+}
+
+/* Van Westendorp PSM */
+function calcPSM(list, qid){
+  const q = allQuestions().find(x=>x.id===qid);
+  const names=["tooCheap","cheap","expensive","tooExpensive"];
+  const raw = {tooCheap:[],cheap:[],expensive:[],tooExpensive:[]};
+  list.forEach(r=>{ const p=r[qid]; if(!p) return;
+    names.forEach(k=>{ if(typeof p[k]==="number"&&p[k]>0) raw[k].push(p[k]); }); });
+  if(names.some(k=>raw[k].length<2)) return null;
+  const lo = Math.min(...names.flatMap(k=>raw[k])), hi = Math.max(...names.flatMap(k=>raw[k]));
+  const N = {tooCheap:raw.tooCheap.length, cheap:raw.cheap.length, expensive:raw.expensive.length, tooExpensive:raw.tooExpensive.length};
+  const step=(hi-lo)/80;
+  const grid=[]; for(let p=lo;p<=hi+1e-9;p+=step) grid.push(p);
+  const cum = {
+    tooCheap:    grid.map(p=>raw.tooCheap.filter(v=>v>=p).length/N.tooCheap),
+    cheap:       grid.map(p=>raw.cheap.filter(v=>v>=p).length/N.cheap),
+    expensive:   grid.map(p=>raw.expensive.filter(v=>v<=p).length/N.expensive),
+    tooExpensive:grid.map(p=>raw.tooExpensive.filter(v=>v<=p).length/N.tooExpensive)
+  };
+  function cross(fa,fb){
+    for(let i=1;i<grid.length;i++){
+      const d0=fa[i-1]-fb[i-1], d1=fa[i]-fb[i];
+      if(d0>0&&d1<=0){ const t=d0/(d0-d1); return grid[i-1]+t*(grid[i]-grid[i-1]); }
+    }
+    return null;
+  }
+  return { grid, cum, N,
+    pmc: cross(cum.tooCheap, cum.expensive),
+    pme: cross(cum.cheap, cum.tooExpensive),
+    opp: cross(cum.tooCheap, cum.tooExpensive),
+    ipp: cross(cum.cheap, cum.expensive)
+  };
+}
+
+/* Gabor-Granger */
+function calcGG(list, qid){
+  const q = allQuestions().find(x=>x.id===qid);
+  const pts = q.pricePoints;
+  const demand = pts.map(p=>{
+    let n=0,tot=0;
+    list.forEach(r=>{ const g=r[qid]; if(g&&g[p]!==undefined){ tot++; if(g[p]>=4) n++; } });
+    return {price:p, prob: tot? n/tot : 0, n:tot};
+  });
+  const rev = demand.map(d=>({...d, revenue: d.price*d.prob}));
+  const best = rev.reduce((a,b)=>b.revenue>a.revenue?b:a, rev[0]);
+  return {demand:rev, best};
+}
+
+/* Cronbach's α(满意度矩阵) */
+function calcAlpha(list){
+  const q = allQuestions().find(x=>x.type==="matrix" && x.painpoint) || allQuestions().find(x=>x.type==="matrix");
+  if(!q) return null;
+  const rows = q.rows.filter(x=>!x.attn).map(x=>x.v);
+  const colsV = q.cols.map(c=>c.v);
+  const data = list.filter(r=>r[q.id]).map(r=>rows.map(k=>{
+    const v=r[q.id][k]; if(v===undefined) return null;
+    const ix=colsV.indexOf(v); return ix<0?null:ix+1;
+  }));
+  const valid = data.filter(d=>d.every(x=>x!==null));
+  if(valid.length<3) return null;
+  const k=rows.length, n=valid.length;
+  const itemVar = [];
+  for(let i=0;i<k;i++){
+    const col=valid.map(d=>d[i]); const m=col.reduce((a,b)=>a+b,0)/n;
+    itemVar.push(col.reduce((a,b)=>a+(b-m)**2,0)/(n-1));
+  }
+  const tots = valid.map(d=>d.reduce((a,b)=>a+b,0));
+  const mt=tots.reduce((a,b)=>a+b,0)/n;
+  const totalVar = tots.reduce((a,b)=>a+(b-mt)**2,0)/(n-1);
+  if(!totalVar) return null;
+  const alpha = k/(k-1)*(1 - itemVar.reduce((a,b)=>a+b,0)/totalVar);
+  return {alpha, n};
+}
+
+/* 注意力检查统计 */
+function countAttnFailOne(r){
+  for(const q of allQuestions()){
+    if(q.type!=="matrix") continue;
+    const row = q.rows.find(x=>x.attn);
+    if(row && r[q.id] && r[q.id][row.v]!==undefined && r[q.id][row.v]!==row.attn) return true;
+  }
+  return false;
+}
+function countAttnFail(list){ return list.filter(countAttnFailOne).length; }
+
+/* ---------------- 演示样本生成(应答模型:潜在满意度 θ 驱动) ---------------- */
+function makeDemo(n=40){
+  const rnd = mulberry32(20260905);
+  const pick = arr => arr[Math.floor(rnd()*arr.length)];
+  const wPick = (arr,ws)=>{ let t=ws.reduce((a,b)=>a+b,0), x=rnd()*t; for(let i=0;i<arr.length;i++){ x-=ws[i]; if(x<=0) return arr[i]; } return arr[arr.length-1]; };
+  const out=[];
+    const TAGS=["yujie","yuanqi","shota","animal","bingjiao","sanwu","ojou","wuxia","mech","ojisan"];
+    const V3ROWS=["combat","story","balance","monetize","event","drought","social","tech","service"];
+    const V3=["vbad","bad","neutral","good","vgood"];
+  const o1Pool=["希望出扫荡功能,日常太肝了","想要更大的仓库容量","希望增加离线收益","出一个赛季天梯排行","多送十连,福利太少","希望开放交易行","想要好友互访家园"];
+  const o2Pool=["付费压力:皮肤越来越贵,福利越来越少","活动太肝,毕业即长草","平衡性稀烂,新角色必超模","闪退发热问题一个版本都没修好","长草期两三周没有任何事做","客服反馈三天才回,补偿抠门"];
+  const l3Pool=["希望联动某国宝级博物馆","某某番剧第三季快上了,冲","就想要某某外设联名","某某连锁奶茶安排上"];
+  for(let i=0;i<n;i++){
+    const r={rid:"D"+(i+1), demo:true};
+    const theta = [-2,-1,0,1,2][Math.floor(rnd()*5)] + (rnd()*0.6-0.3);
+    const V1=["hate","dislike","neutral","like","love"];
+    const ans5 = (inv=false, noise=1.0) => {
+      let x = 3 + Math.round(theta + (rnd()*2-1)*noise);
+      x = Math.max(1, Math.min(5, x));
+      return inv ? V1[5-x] : V1[x-1];
+    };
+    r.s1 = wPick(["heavy","mid","light"],[6,3,1]);
+    r.s2 = shuffled(["rpg","open","card","mmo","shoot","moba","sim","indie"],rnd).slice(0, 2+Math.floor(rnd()*2));
+    r.s3 = wPick(["phone","pc","console","multi"],[5,2,1,3]);
+    r.s4 = wPick(["lt5","5-10","10-20","20-40","gt40"],[1,2,3,2,1]);
+    r.s5 = rnd()<0.1 ? "quit" : wPick(["lt1m","1-6m","6-24m","gt2y"],[1,3,4,2]);
+    r.x1 = wPick(["male","female","both","na"],[3,4,2,1]);
+    r.x2 = shuffled(["look","person","cv","story","power","bond"],rnd).slice(0, 3+Math.floor(rnd()*2));
+    r.x3 = {};
+    const favTags = shuffled(TAGS,rnd).slice(0, 2+Math.floor(rnd()*3)); // 每人 2-4 个真爱标签(异质 XP)
+    TAGS.forEach(t=>{
+      if(favTags.includes(t)) r.x3[t] = pick(["like","love","love"]);
+      else r.x3[t] = wPick(["dislike","neutral","neutral","like"],[1,2,2,1]);
+    });
+    r.x3.attn = rnd()<0.9 ? "neutral" : pick(["like","love"]);
+    r.x4 = wPick(["power","xp","both","story"],[3,4,2,1]);
+    r.x5 = wPick(["lt50","50-100","100-180","full","none"],[2,3,3,2,1]);
+    // 消费与 θ 正相关
+    const p1i = Math.max(0, Math.min(5, Math.round(2 + theta*1.2 + (rnd()*2-1))));
+    r.p1 = ["0","lt30","30-98","98-328","328-1000","gt1000"][p1i];
+    r.p2 = shuffled(["char","weapon","skin","pass","fund","merch","none"],rnd).slice(0, p1i===0?1:2+Math.floor(rnd()*2));
+    r.p3 = shuffled(["steam","digital","sub","cloud","creator","none"],rnd).slice(0, 1+Math.floor(rnd()*3));
+    r.p4 = shuffled(["figure","goods","expo","cafe","trip","apparel","none"],rnd).slice(0, Math.floor(rnd()*3));
+    r.p5 = ["lt500","500-2000","2000-5000","5000-10k","gt10k","unknown"][Math.max(0,Math.min(5, Math.round(2 + theta*1.3 + (rnd()*2-1))))];
+    // 皮肤 PSM:心理价位随 θ
+    const base = Math.max(12, Math.round(38 + theta*9 + (rnd()*16-6)));
+    r.psm = {tooCheap: Math.round(base*0.25), cheap: Math.round(base*0.7), expensive: Math.round(base*1.15), tooExpensive: Math.round(base*1.6)};
+    // GG:皮肤阶梯购买意愿
+    r.gg={};
+    [18,42,68,98,148].forEach(p=>{
+      const ratio=p/base; const w = ratio<0.5?5: ratio<0.9?4: ratio<1.3?3: ratio<1.8?2:1;
+      r.gg[p]= rnd()<0.8 ? w : Math.max(1,Math.min(5,w+(rnd()<0.5?1:-1)));
+    });
+    // 版本体验
+    if(r.s5!=="quit"){
+      r.v1 = Math.max(0,Math.min(10, 8+Math.round(theta*1.6+(rnd()*2-1))));
+      r.v2 = Math.max(1,Math.min(5, 3+Math.round(theta+(rnd()*2-1))));
+      r.v3 = {};
+      V3ROWS.forEach(k=>{
+        let x = 3 + Math.round(theta + (rnd()*2-1)*1.2);
+        if(k==="monetize") x -= 1.4 + rnd();      // 付费压力:全玩家普遍不满
+        if(k==="drought")  x -= 0.8;              // 长草期次痛点
+        r.v3[k] = V3[Math.max(1,Math.min(5,Math.round(x)))-1];
+      });
+      r.v3.attn = rnd()<0.9 ? "neutral" : pick(["good","vgood"]);
+    } else {
+      r.v4 = wPick(["grind","pay","content","bored","friends","device"],[3,3,2,2,1,1]);
+      r.v1 = Math.max(0,Math.min(10, 4+Math.round(theta*1.5+(rnd()*2-1)))); // 弃坑玩家也有推荐意愿
+    }
+    r.v5 = wPick(["fast","right","slow","unstable"],[1,3,2,2]);
+    // Kano:home=A rogue=O dress=A sweep=M beast=I
+    const k={features:["home","rogue","dress","sweep","beast"], f:{}, d:{}};
+    const tend={home:"A", rogue:"O", dress:"A", sweep:"M", beast:"I"};
+    const F={A:1,O:1,M:2,I:3}, D={A:2,O:5,M:4,I:3};
+    const rndLv = ()=>pick([1,2,3,4,5]);
+    for(const fid in tend){
+      k.f[fid] = rnd()<0.8 ? F[tend[fid]] : rndLv();
+      k.d[fid] = rnd()<0.8 ? D[tend[fid]] : rndLv();
+    }
+    r.kano1=k;
+    // MaxDiff:剧情>角色>新玩法>减负>时装>衍生>社交>竞技
+    const pref={story:4.2, char:3.8, mode:3.5, ease:3.2, skin:2.8, lore:2.4, social:2.2, pvp:1.8};
+    const keys=Object.keys(pref); const T=8,Kk=4;
+    r.md1={tasks:[]};
+    for(let t=0;t<T;t++){
+      const idx=Array.from({length:Kk},(_,j)=>(t+j)%T);
+      const noisy = ix => pref[keys[ix]] + rnd()*1.4;
+      let best=idx[0], worst=idx[0], bScore=noisy(idx[0]), wScore=bScore;
+      idx.forEach(ix=>{ const s=noisy(ix);
+        if(s>bScore){ bScore=s; best=ix; }
+        if(s<wScore){ wScore=s; worst=ix; }
+      });
+      let fb = rnd()<0.85 ? best : idx[1]; if(fb===worst) fb = best;
+      let fw = rnd()<0.85 ? worst : idx[2]; if(fw===fb) fw = worst;
+      r.md1.tasks.push({items:idx, best:fb, worst:fw});
+    }
+    // 联动
+    r.l1 = shuffled(["anime","culture","food","toy","tech","drama","music","game"],rnd).slice(0, 1+Math.floor(rnd()*3));
+    r.l2 = wPick(["char","quest","store","merch"],[3,3,2,2]);
+    r.l3 = rnd()<0.4 ? pick(l3Pool) : "";
+    r.o1 = rnd()<0.7 ? pick(o1Pool) : "";
+    r.o2 = rnd()<0.7 ? (theta<0 ? pick(o2Pool) : pick(["希望优化组队匹配速度","剧情演出希望能跳过","公会系统希望能离线签到"])) : "";
+    out.push(r);
+  }
+  return out;
+}
+
+/* ---------------- 收集与演示载入 ---------------- */
+function collectList(){
+  const list=[];
+  try{ const raw=localStorage.getItem("game_survey_collected"); if(raw) return JSON.parse(raw); }catch(e){}
+  if(S && S.doneTime){ list.push({rid:S.rid, ...S.answers}); }
+  return list;
+}
+function loadDemo(){
+  const demo = makeDemo(40);
+  saveCollected(demo);
+  renderDash(demo);
+}
+function saveCollected(list){ try{ localStorage.setItem("game_survey_collected", JSON.stringify(list)); }catch(e){} }
+
+/* ---------------- 分析仪表盘 ---------------- */
+function renderDash(list){
+  const st=$("#stage"); $("#progTrack").classList.add("hidden");
+  const qNps=QID.nps(), qCsat=QID.csat(), qKano=QID.kano(), qMd=QID.maxdiff(), qPsm=QID.psm(), qGg=QID.gg(), qPain=QID.painpoint();
+  const nps = qNps? calcNPS(list,qNps):null;
+  const csatVals = qCsat? list.map(r=>r[qCsat]).filter(v=>v!==undefined&&v!==null):[];
+  const alpha = calcAlpha(list);
+  const kano = qKano? calcKano(list,qKano):null;
+  const md   = qMd? calcMaxDiff(list,qMd):null;
+  const psm  = qPsm? calcPSM(list,qPsm):null;
+  const gg   = qGg? calcGG(list,qGg):null;
+  const pain = qPain? calcMatrixMeans(list,qPain):null;
+  const attnN = countAttnFail(list);
+
+  let h = `<div class="topbar"><h1>分析仪表盘</h1><span class="badge">n = ${list.length}${attnN?` · 注意力不合格 ${attnN} 份已标记`:''}</span>
+    <button class="btn-s" style="margin-left:auto;padding:7px 16px;font-size:13px" id="backBtn">← 返回问卷</button></div>
+    <div class="callout warn">以下结果由<b>当前已收集的答卷</b>计算(含演示样本)。正式研究中请在导出数据后于统计环境复算;本仪表盘用于快速检查数据质量与方法效果。</div>
+    <div class="dash">`;
+
+  // 1. 核心指标(动态:有什么题显示什么卡)
+  const kpis=[];
+  if(nps) kpis.push(`<div class="k"><div class="v">${nps.score}</div><div class="t">NPS 净推荐值</div></div>`);
+  if(csatVals.length) kpis.push(`<div class="k"><div class="v">${csatVals.filter(v=>v>=4).length}/${csatVals.length}</div><div class="t">版本满意人数(4-5 分)</div></div>`);
+  if(alpha) kpis.push(`<div class="k"><div class="v">${alpha.alpha.toFixed(2)}</div><div class="t">量表信度 Cronbach's α(≥0.7 可信)</div></div>`);
+  if(psm && psm.pmc!==null && psm.pme!==null) kpis.push(`<div class="k"><div class="v">¥${Math.round(psm.pmc)}–${Math.round(psm.pme)}</div><div class="t">皮肤可接受价格区间(元)</div></div>`);
+  if(gg) kpis.push(`<div class="k"><div class="v">¥${gg.best.price}</div><div class="t">收入最优定价(模拟)</div></div>`);
+  if(pain && pain.length) kpis.push(`<div class="k"><div class="v" style="font-size:17px;line-height:1.3">${esc(pain[0].l)}</div><div class="t">满意度最低的体系(均值 ${pain[0].mean.toFixed(1)})</div></div>`);
+
+  h += `<div class="card full"><h3 class="sec">核心指标</h3><div class="kpi mt8">${kpis.join("")}</div>`;
+  if(nps){
+    h += `<div class="mt16"><b style="font-size:13.5px">NPS 分布</b><div class="npsscale">
+      <div class="d" style="width:${(nps.detr*100).toFixed(1)}%">贬损 ${(nps.detr*100).toFixed(0)}%</div>
+      <div class="p" style="width:${((1-nps.prom-nps.detr)*100).toFixed(1)}%">中立 ${((1-nps.prom-nps.detr)*100).toFixed(0)}%</div>
+      <div class="pr" style="width:${(nps.prom*100).toFixed(1)}%">推荐 ${(nps.prom*100).toFixed(0)}%</div></div>
+    <div class="legend">NPS = 推荐者% − 贬损者%; n=${nps.n}</div></div>`;
+  }
+  h += `</div>`;
+
+  // 2. 痛点表(体系满意度——「玩家对现有体系不满意的地方」)
+  if(pain){
+    h += `<div class="card full"><h3 class="sec">体系满意度痛点排行(低分 = 先改这里)</h3>
+      <table class="matrix mt8" style="font-size:13.5px"><tr><th style="text-align:left">体系</th><th>均值(1-5)</th><th>不满意率(1-2 分)</th><th>样本</th><th style="text-align:left">建议</th></tr>
+      ${pain.map(p=>{
+        const tag = p.mean<2.5? `<span style="color:var(--bad);font-weight:700">紧急</span>` : p.mean<3.2? `<span style="color:var(--warn);font-weight:700">需关注</span>` : `<span style="color:var(--ok)">正常</span>`;
+        return `<tr><td style="text-align:left">${esc(p.l)}</td><td style="font-weight:700">${p.mean.toFixed(2)}</td><td>${(p.diss*100).toFixed(0)}%</td><td>${p.n}</td><td>${tag}</td></tr>`;
+      }).join("")}</table>
+      <div class="legend">按均值升序;不满意率 = 选「很不满意/不满意」的比例。均值受仁慈效应抬高,优先看不满意率。</div></div>`;
+  }
+
+  // 3. Kano
+  if(kano){
+    h += `<div class="card full"><h3 class="sec">Kano 玩法 / 角色形象接受度(better–worse 象限)</h3>
+      <p class="muted" style="font-size:13px">右下(高 worse)≈ 必备底线;右上(高 better)≈ 惊喜卖点;左下 ≈ 做不做无所谓。</p>
+      <div class="mt8">${kanoScatter(kano)}</div>
+      <table class="matrix mt16" style="font-size:13.5px"><tr><th style="text-align:left">方向</th><th>分类</th><th>Better</th><th>Worse</th><th style="text-align:left">策略含义</th></tr>
+      ${Object.values(kano).map(f=>{
+        const m={A:["魅力型","做了让人惊喜,优先投入"],O:["期望型","越多越满意,持续优化"],M:["必备型","没它就流失,保底优先"],I:["无差异型","别浪费人力"],R:["反向型","玩家反感,慎做"],Q:["可疑","检查数据质量"],"-":["样本不足","-"]}[f.cat];
+        return `<tr><td style="text-align:left">${esc(f.name)}</td><td style="font-weight:700">${m[0]}</td><td>${f.better? (f.better*100).toFixed(0)+"%":"-"}</td><td>${f.worse? (f.worse*100).toFixed(0)+"%":"-"}</td><td style="text-align:left" class="muted">${m[1]}</td></tr>`;
+      }).join("")}</table></div>`;
+  }
+
+  // 4. MaxDiff
+  if(md){
+    h += `<div class="card full"><h3 class="sec">未来内容优先级(MaxDiff 净胜率)</h3>
+      ${barChart(md.map(x=>({l:x.name, v:x.net*100})), "%")}
+      <div class="legend">净胜率 =(被选「最重要」−「最不重要」)÷ 曝光次数,可为负;排序即开发优先级参考。正式分析建议导出后用条件 logit 复算。</div></div>`;
+  }
+
+  // 5. PSM
+  if(psm){
+    h += `<div class="card full"><h3 class="sec">皮肤定价敏感度 Van Westendorp</h3>
+      ${psmChart(psm)}
+      <div class="legend mt8">PMC 边际低价 ¥${psm.pmc?psm.pmc.toFixed(0):"–"} · OPP 最优价 ¥${psm.opp?psm.opp.toFixed(0):"–"} · IPP 无差异价 ¥${psm.ipp?psm.ipp.toFixed(0):"–"} · PME 边际高价 ¥${psm.pme?psm.pme.toFixed(0):"–"}。OPP 明显低于现售价时,说明价值感未建立而非该降价。</div></div>`;
+  }
+
+  // 6. GG
+  if(gg){
+    h += `<div class="card full"><h3 class="sec">皮肤定价阶梯 Gabor-Granger</h3>
+      ${ggChart(gg)}
+      <div class="legend">Top-2-box(一定买/大概率买)比例作购买概率;收入 = 价格 × 概率。模拟最优价:<b>¥${gg.best.price}(预期收入指数 ${gg.best.revenue.toFixed(2)})</b></div></div>`;
+  }
+
+  h += `</div><div class="card mt16"><h3 class="sec">数据导出</h3>
+    <div class="btnrow" style="margin-top:12px">
+      <button class="btn-p" id="csvBtn">导出 CSV(宽表)</button>
+      <button class="btn-s" id="jsonBtn">导出 JSON(原始)</button>
+      <button class="btn-ghost" id="moreBtn">再生成一批演示样本(+20)</button>
+    </div>
+    <p class="legend mt8">宽表每行一位玩家,列按题库自动生成,Excel/SPSS/R 可直接分析;JSON 保留 Kano / MaxDiff / 矩阵原始结构。</p></div>`;
+  st.innerHTML = h;
+
+  $("#backBtn").onclick = ()=>{ S.page="intro"; save(); render(); };
+  $("#csvBtn").onclick = ()=>exportCSV(list);
+  $("#jsonBtn").onclick = ()=>exportJSON(list);
+  $("#moreBtn").onclick = ()=>{ const all=[...list,...makeDemo(20)]; saveCollected(all); renderDash(all); };
+}
+
+/* ---------- SVG 图表 ---------- */
+function kanoScatter(kano){
+  const W=560,H=300,P=46;
+  const xs=Object.values(kano).map(f=>f.worse), ys=Object.values(kano).map(f=>f.better);
+  const xmax=Math.max(0.1,...xs.map(Math.abs))*1.15, ymax=Math.max(0.1,...ys)*1.15;
+  const X=v=>P+ (v/(xmax*2) +0.5)*(W-2*P);
+  const Y=v=>H-P - (v/ymax)*(H-2*P);
+  let s=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:640px">`;
+  s+=`<rect x="${P}" y="${Y(ymax)}" width="${W-2*P}" height="${Y(0)-Y(ymax)}" fill="#fffbeb"/>`;
+  s+=`<rect x="${P}" y="${Y(0)}" width="${W-2*P}" height="${H-P-Y(0)}" fill="#eff6ff"/>`;
+  s+=`<line x1="${P}" y1="${Y(0)}" x2="${W-P}" y2="${Y(0)}" stroke="#94a3b8" stroke-width="1.2"/>`;
+  s+=`<line x1="${X(0)}" y1="${Y(ymax)}" x2="${X(0)}" y2="${H-P}" stroke="#94a3b8" stroke-width="1.2"/>`;
+  s+=`<text x="${W-P-4}" y="${Y(ymax)+14}" font-size="11" fill="#b45309" text-anchor="end">右上:魅力区(better 高)</text>`;
+  s+=`<text x="${W-P-4}" y="${Y(0)+16}" font-size="11" fill="#1d4ed8" text-anchor="end">右下:必备区(worse 高)</text>`;
+  for(const f of Object.values(kano)){
+    s+=`<circle cx="${X(f.worse)}" cy="${Y(f.better)}" r="7" fill="#7c3aed" opacity="0.85"/>`;
+    s+=`<text x="${X(f.worse)}" y="${Y(f.better)-11}" font-size="11.5" text-anchor="middle" fill="#1c2733">${esc(f.name)}</text>`;
+  }
+  s+=`<text x="${X(0)-8}" y="${H-P+16}" font-size="11" text-anchor="end" fill="#5b6b7b">worse=0</text>`;
+  s+=`<text x="${P-6}" y="${Y(0)+4}" font-size="11" text-anchor="end" fill="#5b6b7b">better=0</text>`;
+  s+=`</svg>`;
+  return s;
+}
+function barChart(data, unit){
+  const W=640, bh=30, P=230, gap=8, R=90;
+  const H=data.length*(bh+gap)+20;
+  const max=Math.max(...data.map(d=>d.v), 1);
+  const min=Math.min(...data.map(d=>d.v), 0);
+  const span=max-min;
+  const x0=P+(-min/span)*(W-P-R);
+  let s=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:680px">`;
+  if(min<0) s+=`<line x1="${x0}" y1="6" x2="${x0}" y2="${H-14}" stroke="#94a3b8" stroke-width="1"/>`;
+  data.forEach((d,i)=>{
+    const y=i*(bh+gap)+10;
+    const w=Math.abs(d.v)/span*(W-P-R);
+    const isNeg=d.v<0;
+    s+=`<text x="${P-10}" y="${y+bh/2+4}" font-size="12.5" text-anchor="end" fill="#1c2733">${esc(d.l)}</text>`;
+    s+=`<rect x="${isNeg?x0-w:x0}" y="${y}" width="${Math.max(w,2)}" height="${bh}" rx="5" fill="${isNeg?"#dc2626":"#7c3aed"}" opacity="0.85"/>`;
+    s+=`<text x="${isNeg?x0+8:x0+w+8}" y="${y+bh/2+4}" font-size="12.5" fill="${isNeg?"#dc2626":"#1c2733"}">${d.v.toFixed(1)} ${unit}</text>`;
+  });
+  s+=`</svg>`; return s;
+}
+function psmChart(psm){
+  const W=600,H=320,P=48;
+  const lo=psm.grid[0], hi=psm.grid[psm.grid.length-1];
+  const X=v=>P+(v-lo)/(hi-lo)*(W-2*P);
+  const Y=v=>H-P-v*(H-2*P);
+  const colors={tooCheap:"#0891b2",cheap:"#16a34a",expensive:"#d97706",tooExpensive:"#dc2626"};
+  const labels={tooCheap:"太便宜",cheap:"划算",expensive:"有点贵",tooExpensive:"太贵"};
+  let s=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:680px">`;
+  for(const g of [0.2,0.4,0.6,0.8]) s+=`<line x1="${P}" y1="${Y(g)}" x2="${W-P}" y2="${Y(g)}" stroke="#eef2f7"/><text x="${P-6}" y="${Y(g)+4}" font-size="10.5" text-anchor="end" fill="#5b6b7b">${Math.round(g*100)}%</text>`;
+  for(const k of Object.keys(colors)){
+    s+=`<polyline fill="none" stroke="${colors[k]}" stroke-width="2" points="${psm.grid.map((p,i)=>`${X(p)},${Y(psm.cum[k][i])}`).join(" ")}"/>`;
+  }
+  const marks=[["pmc","PMC","#0f766e"],["opp","OPP","#7c3aed"],["ipp","IPP","#b45309"],["pme","PME","#be123c"]];
+  for(const [k,l,c] of marks){
+    const v=psm[k]; if(v===null||v===undefined) continue;
+    s+=`<line x1="${X(v)}" y1="${Y(1)}" x2="${X(v)}" y2="${H-P}" stroke="${c}" stroke-dasharray="4 3" stroke-width="1.3"/>`;
+    s+=`<text transform="rotate(-90 ${X(v)} ${H-P-34})" x="${X(v)}" y="${H-P-34}" font-size="11" fill="${c}">${l} ¥${v.toFixed(0)}</text>`;
+  }
+  if(psm.pmc&&psm.pme&&psm.pme>psm.pmc) s+=`<rect x="${X(psm.pmc)}" y="${H-P-24}" width="${X(psm.pme)-X(psm.pmc)}" height="20" fill="#7c3aed" opacity="0.12"/><text x="${(X(psm.pmc)+X(psm.pme))/2}" y="${H-P-9}" font-size="10.5" text-anchor="middle" fill="#6b2fd6">可接受价格区间</text>`;
+  s+=`<text x="${W/2}" y="${H-8}" font-size="11" text-anchor="middle" fill="#5b6b7b">价格(元)→</text>`;
+  s+=Object.keys(colors).map((k,i)=>`<text x="${P+i*86}" y="${16}" font-size="11" fill="${colors[k]}">■ ${labels[k]}</text>`).join("");
+  s+=`</svg>`; return s;
+}
+function ggChart(gg){
+  if(!gg) return `<p class="muted">暂无数据。</p>`;
+  const W=600,H=300,P=50;
+  const prices=gg.demand.map(d=>d.price);
+  const lo=Math.min(...prices), hi=Math.max(...prices);
+  const X=v=>P+(v-lo)/(hi-lo)*(W-2*P);
+  const Y=v=>H-P-v/1.1*(H-2*P);
+  const maxRev=Math.max(...gg.demand.map(d=>d.revenue));
+  let s=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:680px">`;
+  for(const g of [0.25,0.5,0.75,1]) s+=`<line x1="${P}" y1="${Y(g)}" x2="${W-P}" y2="${Y(g)}" stroke="#eef2f7"/><text x="${P-6}" y="${Y(g)+4}" font-size="10.5" text-anchor="end" fill="#5b6b7b">${Math.round(g*100)}%</text>`;
+  s+=`<polyline fill="none" stroke="#7c3aed" stroke-width="2.4" points="${gg.demand.map(d=>`${X(d.price)},${Y(d.prob)}`).join(" ")}"/>`;
+  s+=`<polyline fill="none" stroke="#d97706" stroke-width="2.4" stroke-dasharray="6 3" points="${gg.demand.map(d=>`${X(d.price)},${Y(d.revenue/maxRev*0.9)}`).join(" ")}"/>`;
+  gg.demand.forEach(d=>{
+    s+=`<circle cx="${X(d.price)}" cy="${Y(d.prob)}" r="4.5" fill="#7c3aed"/>`;
+    s+=`<text x="${X(d.price)}" y="${H-P+18}" font-size="11.5" text-anchor="middle" fill="#5b6b7b">¥${d.price}</text>`;
+    s+=`<text x="${X(d.price)}" y="${Y(d.prob)-10}" font-size="11" text-anchor="middle" fill="#7c3aed">${(d.prob*100).toFixed(0)}%</text>`;
+  });
+  s+=`<circle cx="${X(gg.best.price)}" cy="${Y(gg.best.revenue/maxRev*0.9)}" r="6" fill="none" stroke="#d97706" stroke-width="2"/>`;
+  s+=`<text x="${P}" y="14" font-size="11.5" fill="#7c3aed">■ 购买概率(Top-2-box)</text><text x="${P+150}" y="14" font-size="11.5" fill="#d97706">■ 相对收入(虚线,按峰值缩放)</text>`;
+  s+=`</svg>`; return s;
+}
+
+/* ---------------- 导出(列按题库动态生成) ---------------- */
+function download(name, content, mime){
+  const blob=new Blob([content],{type:mime}); const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download=name; a.click(); URL.revokeObjectURL(a.href);
+}
+function exportCSV(list){
+  const cols=[{h:"rid", get:r=>r.rid??""}];
+  for(const q of allQuestions()){
+    if(q.type==="single"||q.type==="open"||q.type==="ces"||q.type==="csat"||q.type==="nps"){
+      cols.push({h:q.id, get:r=>r[q.id]??""});
+    } else if(q.type==="multi"){
+      cols.push({h:q.id, get:r=>(r[q.id]||[]).join("|")});
+    } else if(q.type==="matrix"){
+      q.rows.forEach(row=>cols.push({h:`${q.id}_${row.v}`, get:r=>r[q.id]?r[q.id][row.v]??"" :""}));
+    } else if(q.type==="kano"){
+      q.features.forEach(f=>{
+        cols.push({h:`${q.id}_${f.id}_f`, get:r=>r[q.id]?.f?.[f.id]??""});
+        cols.push({h:`${q.id}_${f.id}_d`, get:r=>r[q.id]?.d?.[f.id]??""});
+        cols.push({h:`${q.id}_${f.id}_cat`, get:r=>{
+          const k=r[q.id];
+          return (k?.f?.[f.id]&&k?.d?.[f.id])? KANO_TABLE[k.f[f.id]-1][k.d[f.id]-1] : "";
+        }});
+      });
+    } else if(q.type==="psm"){
+      q.qs.forEach(x=>cols.push({h:`${q.id}_${x.k}`, get:r=>r[q.id]?r[q.id][x.k]??"" :""}));
+    } else if(q.type==="gg"){
+      q.pricePoints.forEach(p=>cols.push({h:`${q.id}_${p}`, get:r=>r[q.id]?r[q.id][p]??"" :""}));
+    }
+  }
+  cols.push({h:"attnFail", get:r=>countAttnFailOne(r)?1:0});
+  const head=cols.map(c=>c.h).join(",");
+  const rows=list.map(r=>cols.map(c=>`"${String(c.get(r)??"").replace(/[\n,;]/g," ").replace(/"/g,'""')}"`).join(","));
+  download("game_survey_export.csv","\uFEFF"+head+"\n"+rows.join("\n"),"text/csv;charset=utf-8");
+}
+function exportJSON(list){ download("game_survey_export.json", JSON.stringify(list,null,2),"application/json"); }
+
+/* ---------------- 启动 ---------------- */
+(function init(){
+  if(!load()) S = freshState();
+  render();
+})();
+</script>
+</body>
+</html>
