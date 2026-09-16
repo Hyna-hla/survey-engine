@@ -115,9 +115,9 @@
 /* ---------------- 题库配置(替换这里即可复用) ---------------- */
 const SURVEY = {
   meta: {
-    title: "AI 生产力工具 · 用户研究问卷",
-    productNote: "示例产品:一款 AI 生产力工具(以下按其付费版做研究设计)。替换 SURVEY 配置即可改为任意产品。",
-    intro: "我们正在改进产品体验,想听听您的真实想法。问卷约 <b>8–10 分钟</b>。您的回答仅用于研究分析,<b>匿名保存</b>,不会与您个人身份关联,也不会用于任何营销推销。",
+    title: "企业用户研究问卷 · 体验、价值与需求优先级",
+    productNote: "通用企业用户研究模板——以「本产品」泛指所研究的产品或服务,替换题库即可定制为任意具体产品。",
+    intro: "我们正在改进产品体验,想听听您的真实想法。问卷约 <b>8–10 分钟</b>。您的回答仅用于研究分析,<b>匿名保存</b>,不会与您个人身份关联,也不会用于任何营销推销。<br><br><b>本研究采用的专业方法</b>:问卷漏斗结构与甄别逻辑、选项随机化/注意力检查/反向计分三重防偏差、<b>Kano</b> 功能分类(Better-Worse 四象限)、<b>MaxDiff</b> 最大差异测量、<b>Van Westendorp PSM</b> 价格敏感度、<b>Gabor-Granger</b> 价格阶梯、<b>NPS/CES/CSAT</b> 指标体系与 <b>Cronbach's α</b> 信度检验,数据支持 CSV/JSON 双格式导出。",
     consentLabel: "我已阅读并同意以上说明,自愿参与本次研究",
     estMinutes: "8–10"
   },
@@ -126,7 +126,7 @@ const SURVEY = {
     {
       id: "screener", title: "基本信息甄别", sub: "我们先了解几个基本情况,以判断您适合回答哪部分内容。",
       questions: [
-        { id:"s1", type:"single", text:"以下哪项最接近您目前使用 AI 工具的情况?", required:true, randomize:false,
+        { id:"s1", type:"single", text:"以下哪项最接近您目前使用本产品的情况?", required:true, randomize:false,
           options:[
             {v:"heavy", l:"几乎每天使用"},
             {v:"mid",   l:"每周使用几次"},
@@ -154,7 +154,7 @@ const SURVEY = {
     {
       id: "behavior", title: "使用行为", sub: "以下问题关注您<b>过去 30 天</b>的真实使用情况。",
       questions: [
-        { id:"b1", type:"multi", text:"过去 30 天里,您用 AI 工具做过哪些事?(最多选 4 项)", required:true, maxSelect:4, randomize:true,
+        { id:"b1", type:"multi", text:"过去 30 天里,您用本产品做过哪些事?(最多选 4 项)", required:true, maxSelect:4, randomize:true,
           options:[
             {v:"write", l:"写作 / 文案润色"},
             {v:"code",  l:"写代码 / 技术问题"},
@@ -164,7 +164,7 @@ const SURVEY = {
             {v:"idea",  l:"头脑风暴 / 想点子"},
             {v:"life",  l:"生活琐事(做饭、旅行计划等)"}
           ] },
-        { id:"b2", type:"single", text:"过去 30 天里,您有没有为任何 AI 工具付费?(订阅、充值、买会员都算)", required:true,
+        { id:"b2", type:"single", text:"过去 30 天里,您有没有为本产品付费?(订阅、充值、买会员都算)", required:true,
           options:[
             {v:"now",   l:"有,当前正在付费"},
             {v:"ever",  l:"付费过,后来停了"},
@@ -182,7 +182,7 @@ const SURVEY = {
     {
       id: "attitude", title: "态度与满意度", sub: "请对以下说法表达您的同意程度。<b>没有正确答案</b>,凭第一印象即可。",
       questions: [
-        { id:"att1", type:"matrix", text:"总体来看,您在多大程度上同意以下说法?(以您最常用的那款 AI 工具为准)", required:true,
+        { id:"att1", type:"matrix", text:"总体来看,您在多大程度上同意以下说法?(以本产品为准)", required:true,
           rows:[
             {v:"trust",  l:"我信任它给出的结果,重要的活儿也敢交给它"},
             {v:"fit",    l:"它已经融入了我的日常工作流,离了它会觉得别扭"},
@@ -193,12 +193,12 @@ const SURVEY = {
             {v:"sat",    l:"总体而言,我对它感到满意"}
           ],
           cols:[{v:"sd",l:"非常不同意"},{v:"d",l:"不同意"},{v:"n",l:"中立"},{v:"a",l:"同意"},{v:"sa",l:"非常同意"}] },
-        { id:"ces", type:"ces", text:"当您在它上面完成一次典型任务(例如让 AI 帮忙改一份文档)时,您感觉这个过程……", required:true,
+        { id:"ces", type:"ces", text:"当您在它上面完成一次典型任务时,您感觉这个过程……", required:true,
           cols:[{v:1,l:"非常费劲"},{v:2,l:"比较费劲"},{v:3,l:"一般"},{v:4,l:"比较省力"},{v:5,l:"非常省力"}],
           hint:"CES(Customer Effort Score):衡量用户完成任务要花多大力气,比满意度更能预测流失。" },
         { id:"csat", type:"csat", text:"最近一次任务,您对结果满意吗?", required:true,
           cols:[{v:1,l:"很不满意"},{v:2,l:"不满意"},{v:3,l:"一般"},{v:4,l:"满意"},{v:5,l:"非常满意"}] },
-        { id:"nps", type:"nps", text:"您有多大可能把最常用的这款 AI 工具推荐给同事或朋友?", required:true,
+        { id:"nps", type:"nps", text:"您有多大可能把本产品推荐给同事或朋友?", required:true,
           hint:"0 = 完全不可能,10 = 非常可能。" }
       ]
     },
@@ -209,9 +209,9 @@ const SURVEY = {
         { id:"kano1", type:"kano", required:true,
           features:[
             {id:"offline", name:"离线模式", desc:"断网也能使用核心功能"},
-            {id:"team",    name:"团队协作空间", desc:"多人共享上下文与记录"},
-            {id:"voice",   name:"语音对话", desc:"直接用语音与它交流"},
-            {id:"auto",    name:"自动执行任务链", desc:"给它一个目标,它自己拆步骤并连续完成"}
+            {id:"team",    name:"团队协作空间", desc:"多人实时协作与权限管理"},
+            {id:"mobile",  name:"移动端适配", desc:"手机端体验与电脑端一致"},
+            {id:"auto",    name:"自动化流程", desc:"常规定义的工作可自动执行"}
           ],
           levelsF:["我很喜欢它","这是理所应当的","无所谓 / 中立","勉强能接受","我不喜欢这样"],
           levelsD:["我很喜欢这样(没有反而好)","这是理所应当的","无所谓 / 中立","勉强能接受","我很在意它没有"] }
@@ -224,13 +224,13 @@ const SURVEY = {
         { id:"md1", type:"maxdiff", required:true,
           items:[
             {id:"speed", l:"响应速度更快"},
-            {id:"acc",   l:"回答更准确、更少瞎编"},
-            {id:"memory",l:"能记住我之前的偏好与上下文"},
+            {id:"acc",   l:"产出质量更稳定"},
+            {id:"memory",l:"能记住我的偏好与使用习惯"},
             {id:"priv",  l:"数据隐私保障更强"},
             {id:"price", l:"价格更便宜"},
             {id:"integr",l:"与我常用的软件打通(浏览器、文档、IM)"},
             {id:"mobile",l:"手机端体验与电脑端一样好"},
-            {id:"ctrl",  l:"输出可控(能严格按我的格式/要求改)"}
+            {id:"ctrl",  l:"售后服务与响应更快"}
           ],
           perTask:4 }
       ]
@@ -267,7 +267,7 @@ const SURVEY = {
   ],
   screenout: {
     title: "本次研究到此结束",
-    body: "本次研究主要想收集 AI 工具使用者的反馈。感谢您愿意参与——不合匹配时提前结束是对您时间的尊重。如有兴趣,欢迎参加我们后续的其他研究。"
+    body: "本次研究主要想收集本产品使用者的反馈。感谢您愿意参与——不合匹配时提前结束是对您时间的尊重。如有兴趣,欢迎参加我们后续的其他研究。"
   },
   done: {
     title: "问卷完成,感谢您的参与!",
