@@ -384,8 +384,8 @@ function renderDone(st){
       <button class="btn-s" id="restartBtn">重新开始(新受访者)</button>
     </div></div>`;
   const list = collectList();
-  if(list.length && !list.find(r=>r.rid===S.rid)) list.push({rid:S.rid, ...S.answers});
-  saveCollected(list);
+  if(!list.some(r=>r.rid===S.rid)) list.push({rid:S.rid, ...S.answers});
+  if(!saveCollected(list)) $("#dashBtn").parentElement.insertAdjacentHTML("beforebegin",'<p class="callout warn">浏览器未能保存答卷，请在离开前导出 CSV。</p>');
   $("#dashBtn").onclick = ()=>renderDash(list);
   $("#csvBtn2").onclick = ()=>exportCSV(list);
   $("#restartBtn").onclick = ()=>{ S=freshState(); save(); render(); };
@@ -682,13 +682,17 @@ function calcMaxDiff(list){
 function calcPSM(list){
   const names=["tooCheap","cheap","expensive","tooExpensive"];
   const raw = {tooCheap:[],cheap:[],expensive:[],tooExpensive:[]};
-  list.forEach(r=>{ const p=r.psm; if(!p) return;
-    names.forEach(k=>{ if(typeof p[k]==="number"&&p[k]>0) raw[k].push(p[k]); }); });
-  if(names.some(k=>raw[k].length<2)) return null;
-  const lo = Math.min(...names.flatMap(k=>raw[k])), hi = Math.max(...names.flatMap(k=>raw[k]));
-  const N = {tooCheap:raw.tooCheap.length, cheap:raw.cheap.length, expensive:raw.expensive.length, tooExpensive:raw.tooExpensive.length};
-  const step=(hi-lo)/80;
-  const grid=[]; for(let p=lo;p<=hi+1e-9;p+=step) grid.push(p);
+  let lo=Infinity, hi=-Infinity;
+  for(const r of list){
+    const values=names.map(k=>r.psm?.[k]);
+    if(!values.every((v,i)=>Number.isFinite(v) && v>0 && (!i || v>values[i-1]))) continue;
+    names.forEach((k,i)=>raw[k].push(values[i]));
+    lo=Math.min(lo,values[0]);
+    hi=Math.max(hi,values[3]);
+  }
+  if(raw.cheap.length<2) return null;
+  const N = Object.fromEntries(names.map(k=>[k,raw[k].length]));
+  const grid = Array.from({length:81},(_,i)=>i===80 ? hi : lo+(hi-lo)*(i/80));
   const cum = {
     // p ≤ 某人的"太便宜"价 → 此人认为太便宜 → 递减函数
     tooCheap:    grid.map(p=>raw.tooCheap.filter(v=>v>=p).length/N.tooCheap),
@@ -744,13 +748,13 @@ function calcAlpha(list){
 }
 
 /* ---------------- 演示样本生成(非均匀随机,模拟真实分布) ---------------- */
-function makeDemo(n=32){
-  const rnd = mulberry32(20260905);
+function makeDemo(n=32, offset=0){
+  const rnd = mulberry32(20260905 + offset);
   const pick = arr => arr[Math.floor(rnd()*arr.length)];
   const wPick = (arr,ws)=>{ let t=ws.reduce((a,b)=>a+b,0), x=rnd()*t; for(let i=0;i<arr.length;i++){ x-=ws[i]; if(x<=0) return arr[i]; } return arr[arr.length-1]; };
   const out=[];
   for(let i=0;i<n;i++){
-    const r={rid:"D"+(i+1), demo:true};
+    const r={rid:"D"+(offset+i+1), demo:true};
     // 每人一个潜在满意度 θ(应答模型):人群分层 + 小噪声,保证量表内部一致性
     const theta = [-2,-1,0,1,2][Math.floor(rnd()*5)] + (rnd()*0.6-0.3);
     const L = {sd:1,d:2,n:3,a:4,sa:5}, W = ["sd","d","n","a","sa"];
@@ -816,27 +820,33 @@ function makeDemo(n=32){
 
 /* ---------------- 分析仪表盘 ---------------- */
 function collectList(){
-  const list=[];
-  try{ const raw=localStorage.getItem("urs_template_collected"); if(raw) return JSON.parse(raw); }catch(e){}
-  // 单份问卷完成时,用自己的答案做单样本演示
-  if(S && S.doneTime){ const r={rid:S.rid, ...S.answers}; list.push(r); }
-  return list;
+  try {
+    const rows = JSON.parse(localStorage.getItem("urs_template_collected") || "[]");
+    // Older versions persisted demo respondents alongside real responses.
+    return Array.isArray(rows) ? rows.filter(r=>r && r.rid && !r.demo) : [];
+  } catch { return []; }
 }
-function loadDemo(){
-  const demo = makeDemo(32);
-  try{ localStorage.setItem("urs_template_collected", JSON.stringify(demo)); }catch(e){}
-  renderDash(demo);
+function loadDemo(){ renderDash(makeDemo(32)); }
+function saveCollected(list){
+  try {
+    localStorage.setItem("urs_template_collected", JSON.stringify(list.filter(r=>!r.demo)));
+    return true;
+  } catch { return false; }
 }
-function saveCollected(list){ try{ localStorage.setItem("urs_template_collected", JSON.stringify(list)); }catch(e){} }
+function passedAttention(r){ return r.att1?.attn === "sd"; }
 
-function renderDash(list){
+function renderDash(source, checkedOnly=false){
+  const demo = source.length > 0 && source.every(r=>r.demo);
+  const clean = source.filter(passedAttention);
+  const list = checkedOnly ? clean : source;
+
   const st=$("#stage"); $("#progTrack").classList.add("hidden");
   const nps=calcNPS(list), kano=calcKano(list), md=calcMaxDiff(list), psm=calcPSM(list), gg=calcGG(list), alpha=calcAlpha(list);
-  const attnFail = list.filter(r=>r.att1&&r.att1.attn&&r.att1.attn!=="sd").length;
 
-  let h = `<div class="topbar"><h1>分析仪表盘</h1><span class="badge">n = ${list.length}${attnFail?` · 注意力不合格 ${attnFail} 份已标记`:''}</span>
+  let h = `<div class="topbar"><h1>分析仪表盘</h1><span class="badge">${demo ? "演示样本" : "已收集答卷"} · n = ${list.length} / ${source.length}</span>
     <button class="btn-s" style="margin-left:auto;padding:7px 16px;font-size:13px" id="backBtn">← 返回问卷</button></div>
-    <div class="callout warn">以下结果由<b>当前已收集的答卷</b>计算(含演示样本)。正式研究中,分析应在导出数据后在统计环境复算;此处仪表盘用于快速检查数据质量与方法效果。</div>
+    <div class="callout warn">${demo ? "模拟样本仅供体验，不会写入或覆盖已收集的答卷。" : "只分析本机收集的答卷。"} 指标与导出均使用当前筛选结果。<br>
+      <label><input type="checkbox" id="qualityFilter" ${checkedOnly?"checked":""} ${clean.length?"":"disabled"}> 仅保留通过注意力检查的答卷（${clean.length} 份）</label></div>
     <div class="dash">`;
 
   // 1. KPI
@@ -871,7 +881,7 @@ function renderDash(list){
 
   // 4. PSM 曲线
   h += `<div class="card full"><h3 class="sec">价格敏感度 Van Westendorp</h3>
-    ${psm? psmChart(psm) : `<p class="muted">样本不足(n≥2 且四题有效),无法拟合曲线。</p>`}
+    ${psm? "四项价格有效的答卷 "+psm.N.cheap+" 份"+psmChart(psm) : `<p class="muted">样本不足(n≥2 且四题有效),无法拟合曲线。</p>`}
     ${psm?`<div class="legend mt8">PMC 边际低价 ¥${psm.pmc?psm.pmc.toFixed(0):"–"} · OPP 最优价 ¥${psm.opp?psm.opp.toFixed(0):"–"} · IPP 无差异价 ¥${psm.ipp?psm.ipp.toFixed(0):"–"} · PME 边际高价 ¥${psm.pme?psm.pme.toFixed(0):"–"}。OPP 低于 PMC 时常说明品牌信任不足或价值感未建立。</div>`:""}</div>`;
 
   // 5. GG
@@ -884,7 +894,7 @@ function renderDash(list){
     <div class="btnrow" style="margin-top:12px">
       <button class="btn-p" id="csvBtn">导出 CSV(宽表)</button>
       <button class="btn-s" id="jsonBtn">导出 JSON(原始)</button>
-      <button class="btn-ghost" id="moreBtn">再生成一批演示样本(+20)</button>
+      ${demo ? '<button class="btn-ghost" id="moreBtn">再生成 20 份演示样本</button>' : ""}
     </div>
     <p class="legend mt8">宽表每行一位受访者,便于 Excel/SPSS/R 直接分析;JSON 保留 Kano/MaxDiff 原始结构。</p></div>`;
   st.innerHTML = h;
@@ -892,7 +902,8 @@ function renderDash(list){
   $("#backBtn").onclick = ()=>{ S.page="intro"; save(); render(); };
   $("#csvBtn").onclick = ()=>exportCSV(list);
   $("#jsonBtn").onclick = ()=>exportJSON(list);
-  $("#moreBtn").onclick = ()=>{ const more=makeDemo(20); const all=[...list,...more]; saveCollected(all); renderDash(all); };
+  $("#qualityFilter").onchange = e=>renderDash(source, e.target.checked);
+  if(demo) $("#moreBtn").onclick = ()=>renderDash([...source, ...makeDemo(20,source.length)], checkedOnly);
 }
 
 /* ---------- SVG 图表 ---------- */
@@ -1006,12 +1017,12 @@ function exportCSV(list){
     ["tooCheap","cheap","expensive","tooExpensive"].forEach(k=>row.push(r.psm?r.psm[k]:""));
     [15,39,79,129].forEach(p=>row.push(r.gg&&r.gg[p]!==undefined?r.gg[p]:""));
     row.push((r.open1||"").replace(/[\n,;]/g," "),(r.open2||"").replace(/[\n,;]/g," "));
-    row.push(r.att1&&r.att1.attn&&r.att1.attn!=="sd"?1:0);
+    row.push(passedAttention(r)?0:1);
     return row.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",");
   });
-  download("survey_export.csv","\uFEFF"+headers.join(",")+"\n"+rows.join("\n"),"text/csv;charset=utf-8");
+  download(list[0]?.demo?"survey_demo.csv":"survey_export.csv","\uFEFF"+headers.join(",")+"\n"+rows.join("\n"),"text/csv;charset=utf-8");
 }
-function exportJSON(list){ download("survey_export.json", JSON.stringify(list,null,2),"application/json"); }
+function exportJSON(list){ download(list[0]?.demo?"survey_demo.json":"survey_export.json", JSON.stringify(list,null,2),"application/json"); }
 
 /* ---------------- 启动 ---------------- */
 (function init(){
